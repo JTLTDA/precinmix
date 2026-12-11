@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precinmix — o menor preço, em um só lugar</title>
+<meta name="description" content="O Precinmix compara preços de Mercado Livre, Shopee, AliExpress e Amazon e mostra onde o mesmo produto está mais barato. Grátis.">
+<style>
+  :root{
+    --bg:#0a0c10; --bg2:#10131a; --card:#141822; --line:#232a36;
+    --txt:#e8ecf3; --mut:#98a2b3; --acc:#22c55e; --acc2:#16a34a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* NAV */
+  header{
+    position:sticky;top:0;z-index:20;
+    background:rgba(10,12,16,.82);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+  .mark{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--acc),var(--acc2));color:#04140a;
+    font-size:15px;font-weight:900;
+    box-shadow:0 0 0 1px rgba(34,197,94,.35), 0 8px 24px -8px rgba(34,197,94,.55);
+  }
+  .links{display:flex;gap:26px;font-size:14px;color:var(--mut)}
+  .links a:hover{color:var(--txt)}
+  .cta{
+    font-size:14px;font-weight:650;padding:9px 16px;border-radius:9px;
+    background:var(--txt);color:#0a0c10;
+  }
+  @media(max-width:760px){.links{display:none}}
+
+  /* HERO */
+  .hero{padding:78px 0 30px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-40% 0 auto 0;height:520px;
+    background:radial-gradient(ellipse 60% 55% at 50% 0%,rgba(34,197,94,.16),transparent 70%);
+    pointer-events:none;
+  }
+  .hero>*{position:relative}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+    color:#93e6b4;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.28);
+    padding:6px 13px;border-radius:999px;margin-bottom:22px;
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+  h1{
+    font-size:clamp(32px,6vw,58px);line-height:1.06;letter-spacing:-.035em;
+    font-weight:850;max-width:780px;margin:0 auto;
+  }
+  h1 em{font-style:normal;color:var(--acc)}
+  .sub{
+    max-width:600px;margin:20px auto 0;color:var(--mut);font-size:clamp(15px,2vw,17.5px);
+  }
+
+  /* SEARCH */
+  .search{
+    display:flex;gap:10px;max-width:620px;margin:32px auto 0;
+    background:var(--card);border:1px solid var(--line);border-radius:13px;padding:7px;
+    box-shadow:0 24px 60px -30px rgba(0,0,0,.9);
+  }
+  .search input{
+    flex:1;background:transparent;border:0;outline:none;color:var(--txt);
+    font-size:15.5px;padding:12px 14px;font-family:inherit;
+  }
+  .search input::placeholder{color:#69748a}
+  .search button{
+    background:linear-gradient(140deg,var(--acc),var(--acc2));color:#04140a;
+    border:0;border-radius:9px;padding:0 24px;font-size:14.5px;font-weight:750;
+    font-family:inherit;cursor:pointer;white-space:nowrap;
+  }
+  .search button:hover{filter:brightness(1.08)}
+  .stores{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px;
+    font-size:12.5px;color:var(--mut);
+  }
+  .stores span{
+    border:1px solid var(--line);background:var(--bg2);
+    padding:5px 11px;border-radius:7px;
+  }
+
+  /* SECTIONS */
+  section{padding:74px 0}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+  h2{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.025em;font-weight:800;line-height:1.2}
+  .lead{color:var(--mut);margin-top:10px;max-width:560px}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:linear-gradient(180deg,var(--card),rgba(20,24,34,.55));
+    border:1px solid var(--line);border-radius:15px;padding:24px;
+  }
+  .num{
+    width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+    background:rgba(34,197,94,.12);color:var(--acc);font-weight:800;font-size:13.5px;
+    border:1px solid rgba(34,197,94,.25);margin-bottom:16px;
+  }
+  .card h3{font-size:16.5px;font-weight:700;margin-bottom:7px;letter-spacing:-.01em}
+  .card p{color:var(--mut);font-size:14.2px}
+
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:30px}
+  @media(max-width:860px){.cats{grid-template-columns:repeat(2,1fr)}}
+  .cat{
+    border:1px solid var(--line);background:var(--bg2);border-radius:11px;
+    padding:15px 16px;font-size:14px;font-weight:600;color:#c7d0de;
+    transition:.15s;
+  }
+  .cat:hover{border-color:rgba(34,197,94,.5);background:#131a17;color:#fff}
+
+  .trust{
+    margin-top:26px;border:1px solid var(--line);border-radius:15px;
+    background:linear-gradient(135deg,rgba(34,197,94,.07),transparent 55%),var(--card);
+    padding:28px;
+  }
+  .trust h3{font-size:17px;margin-bottom:8px;font-weight:750}
+  .trust p{color:var(--mut);font-size:14.4px;max-width:720px}
+  .trust a{color:var(--acc);border-bottom:1px solid rgba(34,197,94,.4)}
+
+  footer{
+    border-top:1px solid var(--line);padding:34px 0 44px;margin-top:30px;
+    font-size:13.2px;color:var(--mut);
+  }
+  .frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  .flinks{display:flex;gap:20px;flex-wrap:wrap}
+  .flinks a:hover{color:var(--txt)}
+  .legal{max-width:640px;margin-top:22px;font-size:12.4px;line-height:1.65;color:#6f7a8d}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#top"><span class="mark">P</span>Precinmix</a>
+      <div class="links">
+        <a href="#como">Como funciona</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#transparencia">Transparência</a>
+      </div>
+      <a class="cta" href="#contato">Falar com a gente</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div class="pill"><span class="dot"></span>Grátis, sem cadastro</div>
+      <h1>O menor preço,<br><em>em um só lugar.</em></h1>
+      <p class="sub">
+        O Precinmix compara o mesmo produto em Mercado Livre, Shopee, AliExpress e Amazon —
+        e mostra onde ele está mais barato, com o vendedor e a reputação à vista.
+        Você finaliza a compra direto na loja.
+      </p>
+
+      <div class="search">
+        <input type="text" placeholder="O que você está procurando? Ex: air fryer 5L" aria-label="Buscar produto" disabled>
+        <button type="button" onclick="alert('O catálogo completo está em construção. Siga a GEMIX no Facebook para acompanhar o lançamento.')">Comparar</button>
+      </div>
+
+      <div class="stores">
+        <span>Mercado Livre</span>
+        <span>Shopee</span>
+        <span>AliExpress</span>
+        <span>Amazon</span>
+      </div>
+    </section>
+
+    <section id="como">
+      <div class="eyebrow">Como funciona</div>
+      <h2>Três passos, zero pegadinha.</h2>
+      <p class="lead">Nenhum preço aqui é "por tempo limitado" fabricado. O que a busca encontra hoje é o que você vê.</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="num">1</div>
+          <h3>Você busca</h3>
+          <p>Digite o produto em português, do jeito que você falaria. Sem filtro, sem palavra-chave técnica.</p>
+        </div>
+        <div class="card">
+          <div class="num">2</div>
+          <h3>A gente compara</h3>
+          <p>O Precinmix agrupa o mesmo item das lojas parceiras e ordena do menor para o maior preço.</p>
+        </div>
+        <div class="card">
+          <div class="num">3</div>
+          <h3>Você compra na loja</h3>
+          <p>Você é levado direto ao anúncio original, com o vendedor, a nota e a política de troca da loja.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="categorias">
+      <div class="eyebrow">Categorias</div>
+      <h2>O que você vai encontrar por aqui.</h2>
+      <div class="cats">
+        <div class="cat">Eletrônicos</div>
+        <div class="cat">Casa &amp; Cozinha</div>
+        <div class="cat">Beleza &amp; Cuidados</div>
+        <div class="cat">Ferramentas</div>
+        <div class="cat">Games &amp; Setup</div>
+        <div class="cat">Moda &amp; Acessórios</div>
+        <div class="cat">Pet</div>
+        <div class="cat">Automotivo</div>
+      </div>
+    </section>
+
+    <section id="transparencia">
+      <div class="eyebrow">Transparência</div>
+      <h2>Como o Precinmix ganha dinheiro.</h2>
+      <p class="lead">Você merece saber antes de clicar.</p>
+
+      <div class="trust">
+        <h3>Links de afiliado, e nada além disso</h3>
+        <p>
+          Quando você compra através de um link do Precinmix, a loja pode pagar uma comissão ao site.
+          <strong>Isso nunca aumenta o preço que você paga</strong> — o valor é o mesmo de quem entrou direto na loja.
+          Não vendemos dados pessoais e não temos loja própria: a compra, o pagamento, a entrega e a garantia são sempre da loja.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <footer id="contato">
+    <div class="wrap">
+      <div class="frow">
+        <a class="logo" href="#top"><span class="mark">P</span>Precinmix</a>
+        <div class="flinks">
+          <a href="mailto:contato@precinmix.com.br">contato@precinmix.com.br</a>
+          <a href="privacidade.html">Política de Privacidade</a>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener">GEMIX no Facebook</a>
+        </div>
+      </div>
+      <p class="legal">
+        O Precinmix é um comparador de preços e participa de programas de afiliados. Os preços e a disponibilidade
+        podem mudar sem aviso — confirme sempre o valor final na página da loja antes de concluir a compra.
+        Precinmix não é uma loja e não processa pagamentos. © <span id="y">2026</span> Precinmix.
+      </p>
+    </div>
+  </footer>
+</main>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
