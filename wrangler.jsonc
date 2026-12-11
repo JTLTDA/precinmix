@@ -1,0 +1,10 @@
+﻿{
+  // Precinmix — site estatico (HTML puro na raiz do repositorio)
+  "name": "precinmix",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
