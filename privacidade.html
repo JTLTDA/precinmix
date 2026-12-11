@@ -5,43 +5,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidade — Precinmix</title>
 <meta name="description" content="Política de Privacidade do Precinmix: como o comparador de preços trata seus dados e links de afiliado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23d4ff3f'/><text y='70' x='50' font-size='58' font-family='Arial,sans-serif' font-weight='bold' fill='%2308090c' text-anchor='middle'>P</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0a0c10;--card:#141822;--line:#232a36;--txt:#e8ecf3;--mut:#98a2b3;--acc:#22c55e}
+  :root{--bg:#08090c;--card:#13161d;--line:#242a35;--line-soft:#1b2029;--txt:#f4f5f7;--mut:#8b94a5;--mut2:#606a7c;--acc:#d4ff3f;--acc2:#a8cc1f}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
-  a{color:var(--acc);text-decoration:none}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
-  header{border-bottom:1px solid var(--line);padding:18px 0;margin-bottom:8px}
-  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--txt)}
-  .mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#22c55e;color:#04140a;font-weight:900;font-size:14px}
-  main{padding:48px 0 70px}
-  h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;font-weight:820;line-height:1.15}
-  .upd{color:#6f7a8d;font-size:13px;margin-top:10px}
-  h2{font-size:17px;font-weight:750;margin:34px 0 8px;letter-spacing:-.01em}
-  p,li{color:#b6c0d0;font-size:15px}
-  ul{margin:8px 0 0 22px}
-  li{margin-bottom:6px}
-  .box{margin-top:34px;border:1px solid var(--line);background:var(--card);border-radius:13px;padding:20px}
-  .box p{font-size:14.2px;color:#b6c0d0}
-  footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:13px;color:#6f7a8d;margin-top:40px}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.72;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body::before{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+  a{color:var(--acc);text-decoration:none;transition:opacity .2s}
+  a:hover{opacity:.8}
+  ::selection{background:var(--acc);color:var(--bg)}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:780px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;z-index:20;background:rgba(8,9,12,.78);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--line-soft)}
+  .hin{display:flex;align-items:center;justify-content:space-between;gap:16px;height:70px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--txt);letter-spacing:-.03em;font-family:"Bricolage Grotesque",Inter,sans-serif}
+  .mark{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:var(--acc);color:var(--bg);font-weight:800;font-size:15px;box-shadow:0 8px 26px -10px rgba(212,255,63,.55);font-family:"Bricolage Grotesque",Inter,sans-serif;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  .logo:hover .mark{transform:rotate(-8deg) scale(1.06)}
+  .back{font-size:13.5px;color:var(--mut);border:1px solid var(--line);padding:8px 14px;border-radius:9px;transition:color .2s,border-color .2s,background .2s;display:inline-flex;align-items:center;gap:7px}
+  .back:hover{color:var(--txt);border-color:var(--mut2);background:var(--card);opacity:1}
+  main{padding:56px 0 40px;position:relative}
+  .hero-line{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc2);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .hero-line::before{content:"";width:22px;height:1px;background:var(--acc2);opacity:.7}
+  h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;font-weight:800;line-height:1.06;font-family:"Bricolage Grotesque",Inter,sans-serif}
+  .upd{color:var(--mut2);font-size:13px;margin-top:12px;display:inline-flex;align-items:center;gap:7px}
+  .upd::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc2);display:inline-block}
+  .toc{margin-top:30px;border:1px solid var(--line-soft);background:var(--card);border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .toc a{font-size:13px;color:var(--mut);padding:4px 0}
+  .toc a:hover{color:var(--acc);opacity:1}
+  h2{font-size:17.5px;font-weight:750;margin:42px 0 10px;letter-spacing:-.02em;font-family:"Bricolage Grotesque",Inter,sans-serif;scroll-margin-top:90px;display:flex;gap:10px;align-items:baseline}
+  h2 span{color:var(--acc2);font-size:13px;font-weight:700}
+  p,li{color:#b0b9c7;font-size:15px}
+  p+p{margin-top:12px}
+  ul{margin:10px 0 0 20px}
+  li{margin-bottom:8px;padding-left:4px}
+  li::marker{color:var(--acc2)}
+  strong{color:#e7f2b0;font-weight:600}
+  .box{margin-top:40px;border:1px solid rgba(212,255,63,.22);background:radial-gradient(ellipse 70% 120% at 0% 0%,rgba(212,255,63,.08),transparent 60%),var(--card);border-radius:16px;padding:24px}
+  .box p{font-size:14.4px;color:#b0b9c7}
+  footer{border-top:1px solid var(--line-soft);padding:26px 0 44px;font-size:13px;color:var(--mut2);margin-top:52px}
+  .frow{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .frow a{color:var(--mut)}
+  .frow a:hover{color:var(--acc);opacity:1}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="index.html"><span class="mark">P</span>Precinmix</a></div></header>
+<header><div class="wrap"><div class="hin"><a class="logo" href="index.html"><span class="mark">P</span>Precinmix</a><a class="back" href="index.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18L5 12l6-6"/></svg>Voltar ao site</a></div></div></header>
 
 <main>
   <div class="wrap">
+    <div class="hero-line">Documento legal</div>
     <h1>Política de Privacidade</h1>
     <p class="upd">Última atualização: <span id="d">2026</span></p>
 
-    <h2>1. Quem somos</h2>
+    <nav class="toc">
+      <a href="#s1">1. Quem somos</a>
+      <a href="#s2">2. Dados coletados</a>
+      <a href="#s3">3. Cookies</a>
+      <a href="#s4">4. Links de afiliado</a>
+      <a href="#s5">5. Terceiros</a>
+      <a href="#s6">6. Seus direitos</a>
+      <a href="#s7">7. Segurança</a>
+      <a href="#s8">8. Alterações</a>
+    </nav>
+
+    <h2 id="s1"><span>01</span>Quem somos</h2>
     <p>
       O <strong>Precinmix</strong> é um comparador de preços gratuito que reúne ofertas de lojas e marketplaces
       parceiros e apresenta o menor preço encontrado. Não somos uma loja: não vendemos produtos, não processamos
       pagamentos e não fazemos entregas.
     </p>
 
-    <h2>2. Quais dados coletamos</h2>
+    <h2 id="s2"><span>02</span>Quais dados coletamos</h2>
     <ul>
       <li><strong>Dados de navegação:</strong> páginas visitadas, termos buscados e cliques em ofertas, de forma agregada, para entender o que é útil no site.</li>
       <li><strong>Dados técnicos:</strong> tipo de dispositivo, navegador, idioma e endereço IP aproximado, gerados automaticamente pela hospedagem.</li>
@@ -49,41 +87,41 @@
     </ul>
     <p><strong>Não pedimos CPF, não pedimos cartão e não vendemos dados pessoais.</strong> Não é necessário criar conta para usar o Precinmix.</p>
 
-    <h2>3. Cookies e medição</h2>
+    <h2 id="s3"><span>03</span>Cookies e medição</h2>
     <p>
       Usamos cookies estritamente necessários para o funcionamento do site e, quando aplicável, cookies de medição
       de audiência e de atribuição de comissão. Eles não identificam você pessoalmente. Você pode bloquear cookies
       nas configurações do seu navegador — o site continua funcionando.
     </p>
 
-    <h2>4. Links de afiliado</h2>
+    <h2 id="s4"><span>04</span>Links de afiliado</h2>
     <p>
       O Precinmix participa de programas de afiliados. Quando você clica em uma oferta e compra na loja, a loja pode
       pagar uma comissão ao Precinmix. <strong>Isso não altera o preço que você paga.</strong> A comissão é a única
       forma de o site se manter gratuito.
     </p>
 
-    <h2>5. Compartilhamento com terceiros</h2>
+    <h2 id="s5"><span>05</span>Compartilhamento com terceiros</h2>
     <p>
       Ao clicar em uma oferta, você é redirecionado para o site da loja, que passa a tratar seus dados conforme a
       política de privacidade dela. Também podemos usar serviços de hospedagem e de medição de audiência, que tratam
       dados técnicos em nosso nome.
     </p>
 
-    <h2>6. Seus direitos (LGPD)</h2>
+    <h2 id="s6"><span>06</span>Seus direitos (LGPD)</h2>
     <p>
       Nos termos da Lei nº 13.709/2018, você pode solicitar confirmação de tratamento, acesso, correção, anonimização,
       portabilidade ou eliminação dos seus dados. Como não mantemos cadastro de usuários, na prática quase não há dado
       pessoal a excluir — mas qualquer pedido pode ser feito pelo e-mail abaixo e será respondido em até 15 dias.
     </p>
 
-    <h2>7. Segurança e retenção</h2>
+    <h2 id="s7"><span>07</span>Segurança e retenção</h2>
     <p>
       Dados técnicos e de navegação agregados são mantidos pelo período necessário à análise e depois descartados.
       O site opera em conexão criptografada (HTTPS).
     </p>
 
-    <h2>8. Alterações</h2>
+    <h2 id="s8"><span>08</span>Alterações</h2>
     <p>
       Esta política pode ser atualizada. A data de revisão no topo indica a versão vigente. Mudanças relevantes serão
       avisadas nesta mesma página.
@@ -99,7 +137,10 @@
 
   <footer>
     <div class="wrap">
-      <a href="index.html">← Voltar para o início</a> &nbsp;·&nbsp; © <span id="y">2026</span> Precinmix
+      <div class="frow">
+        <a href="index.html">← Voltar para o início</a>
+        <span>© <span id="y">2026</span> Precinmix</span>
+      </div>
     </div>
   </footer>
 </main>
