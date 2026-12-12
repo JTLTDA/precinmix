@@ -18,7 +18,19 @@ const AFILIADOS = {
   },
   shopee: {
     nome: 'Shopee',
-    ativo: false       // <-- precisa de App ID + Secret (via servidor)
+    // Links personalizados gerados no painel da Shopee (Link personalizado -> Obter Link).
+    // O link curto s.shopee.com.br ja carrega o ID de afiliado (an_18357560194),
+    // o sub_id (precinmix) e a busca original. Nao precisa de API.
+    // Chave = termo de busca em minusculas; valor = link curto oficial.
+    ativo: true,
+    id: 'an_18357560194',
+    links: {
+      'air fryer':        'https://s.shopee.com.br/3g5xGdDW1r',
+      'fone bluetooth':   'https://s.shopee.com.br/2qWqH6Ggii',
+      'smartwatch':       'https://s.shopee.com.br/2gDQ4nHK3h',
+      'aspirador robo':   'https://s.shopee.com.br/3B9gfiFQ2o',
+      'panela de pressao':'https://s.shopee.com.br/30qGTPG3Nn'
+    }
   },
   aliexpress: {
     nome: 'AliExpress',
@@ -63,10 +75,38 @@ function gerarLinkAfiliado(loja, url) {
       return u.toString();
     }
 
-    case 'shopee':
+    case 'shopee': {
+      // Shopee sem API: usa os links personalizados do painel.
+      // 1) Se a busca bate exatamente com um termo conhecido -> link curto oficial.
+      // 2) Senão, devolve a URL com o ID de afiliado + sub_id (melhor esforço).
+      if (!/(^|\.)shopee\.com(\.br)?$/.test(u.hostname)) return null;
+
+      var termo = (u.searchParams.get('keyword') || '').trim().toLowerCase()
+                    .replace(/\+/g, ' ')
+                    .replace(/\s+/g, ' ');
+
+      if (cfg.links && termo) {
+        // acha o link conhecido (match exato)
+        var chave = Object.keys(cfg.links).filter(function (k) { return k === termo; })[0];
+        if (!chave) {
+          // tenta match parcial: "air fryer 5l" -> "air fryer"
+          chave = Object.keys(cfg.links).filter(function (k) {
+            return termo.indexOf(k) === 0 || k.indexOf(termo) === 0;
+          })[0];
+        }
+        if (chave) return cfg.links[chave];
+      }
+
+      // fallback: mesma URL com a marcação de afiliado
+      u.searchParams.set('utm_source', cfg.id);
+      u.searchParams.set('utm_medium', 'affiliates');
+      u.searchParams.set('utm_content', 'precinmix');
+      return u.toString();
+    }
+
     case 'aliexpress': {
-      // Essas duas exigem assinatura com SECRET no servidor.
-      // O caminho é: /api/link?loja=shopee&url=...  (Cloudflare Worker)
+      // AliExpress exige assinatura com SECRET no servidor.
+      // O caminho é: /api/link?loja=aliexpress&url=...  (Cloudflare Worker)
       if (!cfg.ativo) return null;
       return '/api/link?loja=' + encodeURIComponent(loja) +
              '&url=' + encodeURIComponent(u.toString());
