@@ -1,9 +1,11 @@
-﻿{
-  // Precinmix — site estatico (HTML puro na raiz do repositorio)
+{
+  // Precinmix — site estatico
+  // Publica SOMENTE a pasta public/ (index.html, privacidade.html, etc.)
+  // Assim .git, previews e arquivos locais nunca vao para o ar.
   "name": "precinmix",
   "compatibility_date": "2026-12-11",
   "assets": {
-    "directory": ".",
+    "directory": "./public",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   }
