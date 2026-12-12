@@ -193,6 +193,69 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 .chip:hover{transform:translateY(-2px);border-color:rgba(212,255,63,.4);color:#fff;background:var(--surface)}
 .chip i{width:5px;height:5px;border-radius:50%;background:var(--lime-deep);display:inline-block}
 
+/* ============ RESULTADOS DA BUSCA ============ */
+.render{
+  margin-top:34px;scroll-margin-top:96px;max-width:660px;border:1px solid var(--line);
+  border-radius:18px;background:linear-gradient(180deg,#171b23,#101319);
+  overflow:hidden;box-shadow:0 40px 90px -50px #000;animation:pop .45s var(--ease-out);
+}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.render-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--line-soft);
+}
+.rtit{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute-2)}
+.rtermo{display:block;font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--paper);margin-top:3px;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.render-side{display:flex;align-items:center;gap:10px}
+.rcont{font-size:11.8px;color:var(--mute-2);white-space:nowrap}
+.rfechar{
+  width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--surface);
+  color:var(--mute);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  transition:color .2s,border-color .2s,background .2s;
+}
+.rfechar:hover{color:var(--paper);border-color:var(--mute-2);background:var(--surface-2)}
+
+.rlista{display:flex;flex-direction:column}
+.resultado{
+  display:grid;grid-template-columns:26px 1fr auto auto;gap:14px;align-items:center;
+  padding:15px 18px;border-bottom:1px solid var(--line-soft);
+  transition:background .25s var(--ease),padding-left .25s var(--ease);
+}
+.resultado:last-child{border-bottom:0}
+.resultado:hover{background:rgba(212,255,63,.05);padding-left:23px}
+.resultado .rank{
+  width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--mute);
+  border:1px solid var(--line);
+}
+.resultado:first-child .rank{background:var(--lime);color:var(--ink);border-color:transparent}
+.resultado .info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.resultado .loja{font-size:14px;font-weight:650;color:var(--paper);letter-spacing:-.01em}
+.resultado .tit{font-size:12.4px;color:var(--mute-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resultado .meta{display:flex;flex-direction:column;gap:3px;text-align:right;font-size:11.5px;color:var(--mute-2)}
+.resultado .meta .nota{color:#a9b2c1;max-width:24ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resultado .ir{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.4px;font-weight:600;
+  color:var(--lime);border:1px solid rgba(212,255,63,.25);background:rgba(212,255,63,.06);
+  padding:6px 11px;border-radius:8px;white-space:nowrap;
+  transition:background .25s,border-color .25s;
+}
+.resultado:hover .ir{background:rgba(212,255,63,.14);border-color:rgba(212,255,63,.5)}
+@media(max-width:620px){
+  .resultado{grid-template-columns:24px 1fr;grid-template-areas:"rank info" ". meta" ". ir";gap:8px 12px}
+  .resultado .meta{text-align:left;flex-direction:row;gap:10px}
+  .resultado .ir{justify-self:start}
+}
+
+.skel{
+  height:56px;border-bottom:1px solid var(--line-soft);
+  background:linear-gradient(90deg,transparent,rgba(212,255,63,.07),transparent);
+  background-size:200% 100%;animation:shimmer 1.3s infinite linear;
+}
+.skel:last-child{border-bottom:0}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.vazio{padding:26px 20px;font-size:13.8px;color:var(--mute-2);text-align:center}
+.rnota{margin:0;padding:12px 18px;font-size:11.6px;line-height:1.6;color:#5c6577;border-top:1px solid var(--line-soft);background:rgba(0,0,0,.2)}
 /* ============ STATS BAR ============ */
 .stats{
   margin-top:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
@@ -494,6 +557,25 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
         <div class="hint">
           <kbd>Enter</kbd> para comparar &nbsp;·&nbsp; buscamos em 4 lojas de uma vez
         </div>
+      </div>
+
+      <!-- ===== RESULTADOS (renderizados na propria pagina) ===== -->
+      <div class="render" id="resultados" hidden>
+        <div class="render-head">
+          <div>
+            <span class="rtit">Resultados</span>
+            <span class="rtermo" id="termoRes"></span>
+          </div>
+          <div class="render-side">
+            <span class="rcont" id="contador"></span>
+            <button type="button" class="rfechar" id="fecharRes" aria-label="Fechar resultados">&times;</button>
+          </div>
+        </div>
+        <div class="rlista" id="lista"></div>
+        <p class="rnota">
+          Os links já levam com nosso código de afiliado. O preço final,
+          o frete e a disponibilidade aparecem na loja — confirme antes de comprar.
+        </p>
       </div>
 
       <div class="stores">
@@ -811,6 +893,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
 </footer>
 
 <script src="afiliados.js"></script>
+<script src="busca.js"></script>
 <script>
 /* ---------- ano ---------- */
 document.getElementById('y').textContent = new Date().getFullYear();
@@ -880,64 +963,78 @@ document.addEventListener('click', function(e){
   if (!box.contains(e.target) && e.target !== q) box.classList.remove('open');
 });
 
-/* ---------- busca ---------- */
-function buscar(ev){
+/* ---------- busca: renderiza NA PROPRIA PAGINA ---------- */
+var render = document.getElementById('resultados');
+var irParaResultados = null;
+var listaEl = document.getElementById('lista');
+var termoEl = document.getElementById('termoRes');
+var contEl  = document.getElementById('contador');
+
+function esqueleto() {
+  return '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+}
+
+async function buscar(ev) {
   if (ev) ev.preventDefault();
   var termo = q.value.trim();
   box.classList.remove('open');
   if (!termo) { q.focus(); return false; }
-  var corpo = encodeURIComponent(
-    'Olá! Quero ser avisado quando a busca "' + termo + '" estiver funcionando no Precinmix.'
-  );
-  window.location.href = 'mailto:contato@precinmix.com.br?subject=' +
-    encodeURIComponent('Precinmix — avisar quando "' + termo + '" estiver no ar') + '&body=' + corpo;
+
+  // navega até a seção de resultados SEM abrir outra aba/programa
+  render.hidden = false;
+  listaEl.innerHTML = esqueleto();
+  termoEl.textContent = '“' + termo + '”';
+  contEl.textContent = 'procurando em 4 lojas…';
+  render.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  var inicio = Date.now();
+  var ofertas = [];
+  try {
+    ofertas = await BuscaPrecinMix.buscarOfertas(termo);
+  } catch (e) {
+    ofertas = BuscaPrecinMix.ofertasLocais(termo);
+  }
+
+  var ms = Date.now() - inicio;
+  contEl.textContent = ofertas.length + ' loja' + (ofertas.length === 1 ? '' : 's') +
+                       ' · ' + ms + ' ms';
+
+  if (!ofertas.length) {
+    listaEl.innerHTML = '<div class="vazio">Nada encontrado para “' + termo +
+      '”. Tente outro termo ou uma categoria acima.</div>';
+    return;
+  }
+
+  listaEl.innerHTML = ofertas.map(function (o, i) {
+    return '' +
+    '<a class="resultado" href="' + o.url + '" target="_blank" rel="noopener nofollow sponsored">' +
+      '<span class="rank">' + (i + 1) + '</span>' +
+      '<span class="info">' +
+        '<span class="loja">' + o.nome + '</span>' +
+        '<span class="tit">' + o.titulo + '</span>' +
+      '</span>' +
+      '<span class="meta">' +
+        '<span class="nota">' + o.nota + '</span>' +
+        '<span class="tempo">' + o.tempo + '</span>' +
+      '</span>' +
+      '<span class="ir">Ver oferta' +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+      '</span>' +
+    '</a>';
+  }).join('');
+
+  // liga as categorias e o "buscar de novo"
   return false;
 }
 
+window.buscar = buscar;
+document.getElementById('fecharRes').addEventListener('click', function () {
+  render.hidden = true;
+});
 /* ---------- teclas de atalho ---------- */
 document.addEventListener('keydown', function(e){
   if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
-});
-
-/* ---------- PRODUTOS DE DEMONSTRAÇÃO ----------
-   Trocar por resultados reais das APIs quando elas estiverem ligadas.
-   O link afiliado é montado no clique, pelo afiliados.js.            */
-var DEMO = {
-  sl: {
-    titulo: 'Air Fryer 5L · 1500W',
-    ofertas: {
-      ml: 'https://www.mercadolivre.com.br/ofertas',
-      sp: 'https://shopee.com.br/search?keyword=air%20fryer',
-      az: 'https://www.amazon.com.br/s?k=air+fryer',
-      ae: 'https://pt.aliexpress.com/w/wholesale-air-fryer.html'
-    }
-  }
-};
-
-document.querySelectorAll('[data-oferta]').forEach(function(el){
-  el.addEventListener('click', function(ev){
-    ev.preventDefault();
-    var loja = el.dataset.loja;
-    var url  = DEMO.sl.ofertas[el.dataset.oferta];
-    if (!url) return;
-
-    var destino = window.PrecinMix
-      ? window.PrecinMix.gerarLinkAfiliado(loja, url)
-      : null;
-
-    if (destino) {
-      window.open(destino, '_blank', 'noopener');
-    } else {
-      // loja ainda não ligada: abre a loja e avisa
-      window.open(url, '_blank', 'noopener');
-      var tag = el.querySelector('small');
-      if (tag) {
-        var antes = tag.textContent;
-        tag.textContent = 'link em ativação';
-        setTimeout(function(){ tag.textContent = antes; }, 1800);
-      }
-    }
-  });
 });
 
 /* ---------- chips de loja clicáveis (pré-fill) ---------- */
