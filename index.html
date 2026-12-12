@@ -530,44 +530,44 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
         <div class="panel">
           <div class="panel-head">
             <h4>Air Fryer 5L · 1500W</h4>
-            <span class="meta">exemplo ilustrativo</span>
+            <span class="meta">clique para ver o link afiliado</span>
           </div>
 
-          <div class="offer best">
+          <a class="offer best" href="#" data-loja="mercadolivre" data-oferta="ml">
             <div class="rank">1</div>
             <div class="who">
-              <div class="store">Shopee <span class="flag">MENOR</span></div>
-              <div class="detail">Vendedor oficial · cupom aplicado</div>
-            </div>
-            <div class="price">R$ 249,90<small>era R$ 299,90</small></div>
-          </div>
-
-          <div class="offer">
-            <div class="rank">2</div>
-            <div class="who">
-              <div class="store">Mercado Livre</div>
+              <div class="store">Mercado Livre <span class="flag">MENOR</span></div>
               <div class="detail">Mercado Envios Full · reputação verde</div>
             </div>
-            <div class="price">R$ 309,90</div>
-          </div>
+            <div class="price">R$ 249,90<small>ver no Mercado Livre</small></div>
+          </a>
 
-          <div class="offer">
+          <a class="offer" href="#" data-loja="shopee" data-oferta="sp">
+            <div class="rank">2</div>
+            <div class="who">
+              <div class="store">Shopee</div>
+              <div class="detail">Frete grátis · cupom aplicado</div>
+            </div>
+            <div class="price">R$ 259,00<small>link em ativação</small></div>
+          </a>
+
+          <a class="offer" href="#" data-loja="amazon" data-oferta="az">
             <div class="rank">3</div>
             <div class="who">
               <div class="store">Amazon</div>
               <div class="detail">Prime · devolução em 30 dias</div>
             </div>
-            <div class="price">R$ 329,00</div>
-          </div>
+            <div class="price">R$ 329,00<small>link em ativação</small></div>
+          </a>
 
-          <div class="offer">
+          <a class="offer" href="#" data-loja="aliexpress" data-oferta="ae">
             <div class="rank">4</div>
             <div class="who">
               <div class="store">AliExpress</div>
               <div class="detail">Importado · prazo de 15 a 30 dias</div>
             </div>
-            <div class="price">R$ 356,40</div>
-          </div>
+            <div class="price">R$ 356,40<small>link em ativação</small></div>
+          </a>
 
           <div class="savings">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
@@ -810,6 +810,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
   </div>
 </footer>
 
+<script src="afiliados.js"></script>
 <script>
 /* ---------- ano ---------- */
 document.getElementById('y').textContent = new Date().getFullYear();
@@ -896,6 +897,47 @@ function buscar(ev){
 /* ---------- teclas de atalho ---------- */
 document.addEventListener('keydown', function(e){
   if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+});
+
+/* ---------- PRODUTOS DE DEMONSTRAÇÃO ----------
+   Trocar por resultados reais das APIs quando elas estiverem ligadas.
+   O link afiliado é montado no clique, pelo afiliados.js.            */
+var DEMO = {
+  sl: {
+    titulo: 'Air Fryer 5L · 1500W',
+    ofertas: {
+      ml: 'https://www.mercadolivre.com.br/ofertas',
+      sp: 'https://shopee.com.br/search?keyword=air%20fryer',
+      az: 'https://www.amazon.com.br/s?k=air+fryer',
+      ae: 'https://pt.aliexpress.com/w/wholesale-air-fryer.html'
+    }
+  }
+};
+
+document.querySelectorAll('[data-oferta]').forEach(function(el){
+  el.addEventListener('click', function(ev){
+    ev.preventDefault();
+    var loja = el.dataset.loja;
+    var url  = DEMO.sl.ofertas[el.dataset.oferta];
+    if (!url) return;
+
+    var destino = window.PrecinMix
+      ? window.PrecinMix.gerarLinkAfiliado(loja, url)
+      : null;
+
+    if (destino) {
+      window.open(destino, '_blank', 'noopener');
+    } else {
+      // loja ainda não ligada: abre a loja e avisa
+      window.open(url, '_blank', 'noopener');
+      var tag = el.querySelector('small');
+      if (tag) {
+        var antes = tag.textContent;
+        tag.textContent = 'link em ativação';
+        setTimeout(function(){ tag.textContent = antes; }, 1800);
+      }
+    }
+  });
 });
 
 /* ---------- chips de loja clicáveis (pré-fill) ---------- */
