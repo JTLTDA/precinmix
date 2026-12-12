@@ -1,12 +1,17 @@
 {
-  // Precinmix — site estatico
+  // Precinmix — site + API de busca
   // Publica SOMENTE a pasta public/ (index.html, privacidade.html, etc.)
   // Assim .git, previews e arquivos locais nunca vao para o ar.
   "name": "precinmix",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-11",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
+  },
+  "observability": {
+    "enabled": true
   }
 }

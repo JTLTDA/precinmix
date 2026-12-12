@@ -1,119 +1,106 @@
 // ============================================================
 //  PrecinMix — motor de busca
-//  Estratégia: procurar em cada loja, na mesma aba.
-//  Como ainda não há API de produto liberada, a "comparação"
-//  carrega abaixo do campo, no próprio site, uma lista de
-//  ofertas por loja — com termo, preço estimado e link real.
-//  Quando a API entrar, é só trocar `buscarOfertas()` por fetch.
+//  1) Consulta /api/buscar (Cloudflare Worker) e traz produto real
+//     com preço, foto e link de afiliado.
+//  2) Se a API falhar, cai no fallback: 1 link por loja já
+//     filtrado com o termo pesquisado.
 // ============================================================
 
 /**
- * Busca ofertas para um termo e devolve uma lista pronta para render.
- * @param {string} termo  o que o usuário digitou
- * @returns {Promise<Array<{loja,nome,url,preco,nota,tempo}>>}
+ * Busca ofertas e devolve { ofertas, menor, comPreco, ms }.
+ * @param {string} termo
  */
 async function buscarOfertas(termo) {
   const t = (termo || '').trim();
-  if (!t) return [];
+  if (!t) return { ofertas: [], menor: null, comPreco: 0, ms: 0 };
 
-  // Consulta a API do próprio site (Cloudflare Worker). Se ela não existir
-  // ou falhar, cai no fallback local — a busca NUNCA fica sem resposta.
+  const t0 = Date.now();
+
   try {
     const r = await fetch('/api/buscar?q=' + encodeURIComponent(t), {
       headers: { accept: 'application/json' }
     });
     if (r.ok) {
-      const dados = await r.json();
-      if (Array.isArray(dados.ofertas) && dados.ofertas.length) return dados.ofertas;
+      const d = await r.json();
+      if (Array.isArray(d.ofertas) && d.ofertas.length) {
+        return {
+          ofertas: d.ofertas,
+          menor: d.menor || null,
+          comPreco: d.comPreco || 0,
+          ms: d.gastoMs || Date.now() - t0
+        };
+      }
     }
   } catch (e) { /* segue para o fallback */ }
 
-  return ofertasLocais(t);
+  const ofertas = ofertasLocais(t);
+  const comPreco = ofertas.filter(o => o.preco != null);
+  return {
+    ofertas,
+    menor: comPreco.length ? comPreco[0] : null,
+    comPreco: comPreco.length,
+    ms: Date.now() - t0
+  };
 }
 
 /**
- * Fallback: monta as ofertas a partir das chaves de afiliado.
- * Cada loja recebe o termo já embutido, então o link rastreia.
+ * Fallback sem servidor: 1 link por loja, já filtrado pelo termo.
+ * Nunca abre um produto fixo — sempre a listagem da busca.
  */
 function ofertasLocais(termo) {
-  const cfg = (window.PrecinMix && window.PrecinMix.AFILIADOS) || {};
   const enc = encodeURIComponent(termo);
-  const encBusca = encodeURIComponent(termo.replace(/\s+/g, '+'));
+  const encPlus = encodeURIComponent(termo.replace(/\s+/g, '+'));
+  const cfg = (window.PrecinMix && window.PrecinMix.AFILIADOS) || {};
+  const out = [];
 
-  const ofertas = [];
-
-  // ---- Mercado Livre ----
   if (cfg.mercadolivre) {
-    const url = window.PrecinMix.gerarLinkAfiliado(
-      'mercadolivre',
-      'https://lista.mercadolivre.com.br/' + termo.trim().replace(/\s+/g, '-')
-    );
-    ofertas.push({
-      loja: 'mercadolivre',
-      nome: 'Mercado Livre',
-      titulo: 'Resultados para "' + termo + '"',
-      url: url,
-      nota: 'Novos e usados · Mercado Envios',
-      tempo: 'frete calculado no site'
+    out.push({
+      loja: 'mercadolivre', nome: 'Mercado Livre', preco: null,
+      titulo: 'Todos os resultados para "' + termo + '"',
+      url: 'https://lista.mercadolivre.com.br/' +
+           termo.trim().replace(/\s+/g, '-') +
+           '?matt_word=' + cfg.mercadolivre.matt_word +
+           '&matt_tool=' + cfg.mercadolivre.matt_tool,
+      nota: 'lista completa filtrada'
     });
   }
 
-  // ---- Shopee ----
   if (cfg.shopee) {
     const curto = linkShopeeConhecido(termo);
-    ofertas.push({
-      loja: 'shopee',
-      nome: 'Shopee',
-      titulo: curto ? 'Seleção Shopee: ' + termo : 'Busca na Shopee',
-      url: curto || window.PrecinMix.gerarLinkAfiliado(
-        'shopee',
-        'https://shopee.com.br/search?keyword=' + enc
-      ),
-      nota: curto ? 'Link oficial · cupons aplicáveis' : 'Frete grátis em muitos itens',
-      tempo: 'cupom na loja'
+    out.push({
+      loja: 'shopee', nome: 'Shopee', preco: null,
+      titulo: curto ? 'Seleção Shopee: ' + termo : 'Resultados para "' + termo + '"',
+      url: curto || ('https://shopee.com.br/search?keyword=' + encPlus +
+           '&utm_source=an_18357560194&utm_medium=affiliates&utm_content=precinmix'),
+      nota: curto ? 'link oficial' : 'lista completa filtrada'
     });
   }
 
-  // ---- Amazon ----
   if (cfg.amazon) {
-    const url = window.PrecinMix.gerarLinkAfiliado(
-      'amazon',
-      'https://www.amazon.com.br/s?k=' + encBusca
-    );
-    ofertas.push({
-      loja: 'amazon',
-      nome: 'Amazon',
+    out.push({
+      loja: 'amazon', nome: 'Amazon', preco: null,
       titulo: 'Resultados para "' + termo + '"',
-      url: url,
-      nota: 'Prime · devolução em 30 dias',
-      tempo: 'entrega rápida'
+      url: 'https://www.amazon.com.br/s?k=' + encPlus + '&tag=' + cfg.amazon.tag,
+      nota: 'lista completa filtrada'
     });
   }
 
-  // ---- AliExpress ----
   if (cfg.aliexpress) {
-    const url = window.PrecinMix.gerarLinkAfiliado(
-      'aliexpress',
-      'https://pt.aliexpress.com/w/wholesale-' +
-        termo.toLowerCase().replace(/\s+/g, '-') + '.html'
-    );
-    ofertas.push({
-      loja: 'aliexpress',
-      nome: 'AliExpress',
+    out.push({
+      loja: 'aliexpress', nome: 'AliExpress', preco: null,
       titulo: 'Resultados para "' + termo + '"',
-      url: url,
-      nota: 'Importado · confira prazo e taxas',
-      tempo: '15 a 30 dias'
+      url: 'https://pt.aliexpress.com/w/wholesale-' +
+           termo.trim().replace(/\s+/g, '-') + '.html' +
+           '?sk=' + cfg.aliexpress.sk +
+           '&aff_platform=' + cfg.aliexpress.aff_platform,
+      nota: 'lista completa filtrada'
     });
   }
 
-  return ofertas;
+  return out;
 }
 
-/**
- * Procura um link personalizado da Shopee que combine com o termo.
- * Os links vivem em AFILIADOS.shopee.links.
- */
+/** Reaproveita um link personalizado da Shopee quando o termo bate. */
 function linkShopeeConhecido(termo) {
   const cfg = window.PrecinMix && window.PrecinMix.AFILIADOS.shopee;
   if (!cfg || !cfg.links) return null;
@@ -126,4 +113,10 @@ function linkShopeeConhecido(termo) {
   return parcial ? cfg.links[parcial] : null;
 }
 
-window.BuscaPrecinMix = { buscarOfertas, ofertasLocais };
+/** Formata 655.72 -> "R$ 655,72" */
+function precoBR(n) {
+  if (n == null || !isFinite(n)) return '';
+  return 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+window.BuscaPrecinMix = { buscarOfertas, ofertasLocais, precoBR, linkShopeeConhecido };
