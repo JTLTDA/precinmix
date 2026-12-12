@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Precinmix — compare o preço do mesmo produto em 12 lojas</title>
-<meta name="description" content="Digite o produto e o Precinmix mostra onde ele está mais barato em Mercado Livre, Shopee, Amazon, AliExpress, Magalu, Netshoes e mais. Grátis, sem cadastro.">
+<title>Precinmix — o mesmo produto em Mercado Livre, Shopee, Amazon e AliExpress</title>
+<meta name="description" content="Digite o produto e o Precinmix mostra onde ele está mais barato em Mercado Livre, Shopee, Amazon e AliExpress. Grátis, sem cadastro.">
 <meta name="theme-color" content="#08090c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Precinmix — o menor preço, em um só lugar">
-<meta property="og:description" content="Compare o preço do mesmo produto em Mercado Livre, Shopee, Amazon, AliExpress e Magalu. Grátis, sem cadastro.">
+<meta property="og:description" content="Compare o preço do mesmo produto em Mercado Livre, Shopee, Amazon e AliExpress. Grátis, sem cadastro.">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -492,7 +492,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
         </form>
         <div class="sugg" id="sugg" role="listbox"></div>
         <div class="hint">
-          <kbd>Enter</kbd> para comparar &nbsp;·&nbsp; buscamos em 12 lojas de uma vez
+          <kbd>Enter</kbd> para comparar &nbsp;·&nbsp; buscamos em 4 lojas de uma vez
         </div>
       </div>
 
@@ -502,18 +502,10 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
         <span class="chip"><i></i>Shopee</span>
         <span class="chip"><i></i>Amazon</span>
         <span class="chip"><i></i>AliExpress</span>
-        <span class="chip"><i></i>Magalu</span>
-        <span class="chip"><i></i>Netshoes</span>
-        <span class="chip"><i></i>KaBuM</span>
-        <span class="chip"><i></i>Casas Bahia</span>
-        <span class="chip"><i></i>Petz</span>
-        <span class="chip"><i></i>Pichau</span>
-        <span class="chip"><i></i>C&amp;A</span>
-        <span class="chip"><i></i>Renner</span>
       </div>
 
       <div class="stats reveal">
-        <div class="stat"><b>12</b><span>lojas comparadas</span></div>
+        <div class="stat"><b>4</b><span>lojas comparadas</span></div>
         <div class="stat"><b>R$ 0</b><span>para usar, sempre</span></div>
         <div class="stat"><b>0</b><span>cadastros exigidos</span></div>
         <div class="stat"><b>100%</b><span>compra na loja oficial</span></div>
@@ -553,15 +545,6 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
           <div class="offer">
             <div class="rank">2</div>
             <div class="who">
-              <div class="store">Magalu</div>
-              <div class="detail">Entrega em 2 dias · frete grátis</div>
-            </div>
-            <div class="price">R$ 279,00</div>
-          </div>
-
-          <div class="offer">
-            <div class="rank">3</div>
-            <div class="who">
               <div class="store">Mercado Livre</div>
               <div class="detail">Mercado Envios Full · reputação verde</div>
             </div>
@@ -569,7 +552,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
           </div>
 
           <div class="offer">
-            <div class="rank">4</div>
+            <div class="rank">3</div>
             <div class="who">
               <div class="store">Amazon</div>
               <div class="detail">Prime · devolução em 30 dias</div>
@@ -578,7 +561,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
           </div>
 
           <div class="offer">
-            <div class="rank">5</div>
+            <div class="rank">4</div>
             <div class="who">
               <div class="store">AliExpress</div>
               <div class="detail">Importado · prazo de 15 a 30 dias</div>
@@ -602,7 +585,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
             </svg>
           </div>
           <h4>Air Fryer 5L · 1500W · Timer digital</h4>
-          <p class="cond">Mesmo modelo comparado em 5 lojas · dados de exemplo</p>
+          <p class="cond">Mesmo modelo comparado em 4 lojas · dados de exemplo</p>
           <div class="trust-row">
             <span>Frete calculado na loja</span>
             <span>Nota fiscal</span>
@@ -868,7 +851,7 @@ function renderSugg(){
   var v = q.value.trim().toLowerCase();
   if (v.length < 2) { box.classList.remove('open'); box.innerHTML=''; return; }
   var hits = CATALOG.filter(function(c){ return c.indexOf(v) === 0 || c.indexOf(v) > -1; }).slice(0,6);
-  if (!hits.length) hits = ['buscar "' + q.value.trim() + '" em 12 lojas'];
+  if (!hits.length) hits = ['buscar "' + q.value.trim() + '" nas 4 lojas'];
   box.innerHTML = hits.map(function(h,i){
     return '<button type="button" data-v="' + h.replace(/"/g,'&quot;') + '">' +
       '<span class="ico">⌕</span><span>' + h + '</span><span class="tag">comparar</span></button>';
