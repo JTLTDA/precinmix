@@ -1,7 +1,6 @@
 {
-  // Precinmix — site + API de busca
+  // Precinmix — site + API de busca + login opcional
   // Publica SOMENTE a pasta public/ (index.html, privacidade.html, etc.)
-  // Assim .git, previews e arquivos locais nunca vao para o ar.
   "name": "precinmix",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-11",
@@ -11,6 +10,12 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   },
+  "kv_namespaces": [
+    {
+      "binding": "PRECINMIX_KV",
+      "id": "be36cb039c764845a9c47e14b9558630"
+    }
+  ],
   "observability": {
     "enabled": true
   }

@@ -256,6 +256,207 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 .vazio{padding:26px 20px;font-size:13.8px;color:var(--mute-2);text-align:center}
 .rnota{margin:0;padding:12px 18px;font-size:11.6px;line-height:1.6;color:#5c6577;border-top:1px solid var(--line-soft);background:rgba(0,0,0,.2)}
+/* ===== VIEWS (abas) ===== */
+.view[hidden]{display:none}
+.view{padding:44px 0 80px}
+.view-head{margin-bottom:26px}
+.view-head h1{
+  font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:clamp(29px,4.4vw,46px);
+  font-weight:800;letter-spacing:-.04em;line-height:1.06;color:var(--paper);margin:8px 0 10px;
+}
+.view-head .lead{font-size:15px;color:var(--mute);max-width:56ch;line-height:1.65}
+.bloco{padding:30px 0}
+
+/* ===== MENU COM DROPDOWN ===== */
+.links .menu{position:relative}
+.links .menu > a{display:inline-flex;align-items:center;gap:4px}
+.links .menu .chev{opacity:.5;transition:transform .2s}
+.links .menu:hover .chev{transform:rotate(180deg);opacity:1}
+.links a.atual{color:var(--paper)}
+.links a.atual::after{
+  content:"";position:absolute;left:0;right:0;bottom:-19px;height:2px;
+  background:var(--lime);border-radius:2px;
+}
+.links .menu > a{position:relative}
+
+.drop{
+  position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(-6px);
+  background:#12151c;border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 30px 60px -20px #000;padding:7px;min-width:250px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease,visibility .18s;
+  z-index:60;
+}
+.links .menu:hover .drop,
+.links .menu:focus-within .drop{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);
+}
+.drop-cats{min-width:320px;padding:9px}
+.drop-cats .mcat{
+  display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;
+  transition:background .15s;text-decoration:none;
+}
+.drop-cats .mcat:hover{background:rgba(212,255,63,.09)}
+.drop-cats .mcat .g{font-size:15px}
+.drop-cats .mcat .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.drop-cats .mcat .t{font-size:13px;font-weight:600;color:var(--paper);white-space:nowrap}
+.drop-cats .mcat .c{font-size:11px;color:var(--mute-2);white-space:nowrap}
+.drop-loja .mloja,.drop-sobre a{
+  display:block;padding:9px 11px;border-radius:8px;font-size:13px;color:#c9d1de;
+  text-decoration:none;transition:background .15s,color .15s;
+}
+.drop-loja .mloja:hover,.drop-sobre a:hover{background:rgba(212,255,63,.09);color:var(--lime)}
+
+/* ===== BOTÃO DE CONTA ===== */
+.hdr-right{display:flex;align-items:center;gap:8px}
+.btn-conta{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:9px;
+  border:1px solid var(--line);background:var(--surface);color:#c9d1de;
+  font:inherit;font-size:12.8px;font-weight:600;cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.btn-conta:hover{border-color:var(--lime);color:var(--paper)}
+.btn-conta.logado{background:rgba(212,255,63,.1);border-color:rgba(212,255,63,.35);color:var(--paper)}
+.btn-conta .avatar{
+  width:20px;height:20px;border-radius:50%;background:var(--lime);color:var(--ink);
+  display:grid;place-items:center;font-size:11px;font-weight:800;text-transform:uppercase;
+}
+.u-nome{max-width:12ch;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== CHIPS DO INÍCIO ===== */
+.ichips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.ichip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:#c9d1de;
+  font:inherit;font-size:12.8px;font-weight:550;cursor:pointer;transition:all .2s;
+}
+.ichip:hover{border-color:var(--mute-2);color:var(--paper)}
+.ichip.ativo{background:var(--lime);border-color:transparent;color:var(--ink);font-weight:700}
+.icont{font-size:12px;color:var(--mute-2);margin-bottom:14px}
+.grade-inicio{grid-template-columns:repeat(auto-fill,minmax(172px,1fr));padding:0}
+
+/* ===== CATEGORIAS (botões) ===== */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.cat{
+  display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;
+  padding:16px 16px 18px;border-radius:13px;border:1px solid var(--line);
+  background:var(--surface);cursor:pointer;font:inherit;
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.cat:hover{border-color:rgba(212,255,63,.45);background:rgba(212,255,63,.05);transform:translateY(-2px)}
+.cat .g{font-size:20px;margin-bottom:4px}
+.cat .t{font-size:14px;font-weight:650;color:var(--paper);letter-spacing:-.01em}
+.cat .c{font-size:11.5px;color:var(--mute-2)}
+.cats-res{margin-top:22px;padding:0}
+
+/* ===== ABAS DE LOJA ===== */
+.loja-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px;margin-bottom:16px}
+.loja-opt{
+  display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;
+  padding:13px 15px;border-radius:11px;border:1px solid var(--line);background:var(--surface);
+  cursor:pointer;font:inherit;transition:all .2s;
+}
+.loja-opt:hover{border-color:var(--mute-2)}
+.loja-opt.ativo{background:rgba(212,255,63,.1);border-color:var(--lime)}
+.loja-opt .lo{font-size:13.5px;font-weight:650;color:var(--paper)}
+.loja-opt .st{font-size:11px;color:var(--mute-2)}
+.loja-opt.ativo .st{color:var(--lime)}
+.search-loja{margin-bottom:10px}
+.sem-preco-box{padding:34px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:center;grid-column:1/-1}
+.sem-preco-box p{font-size:14px;color:var(--mute);margin-bottom:16px}
+.sem-preco-box .btn-primary{display:inline-block;text-decoration:none}
+
+/* ===== BOTÃO DE FAVORITO ===== */
+.fav{
+  position:absolute;top:6px;right:6px;width:29px;height:29px;border-radius:50%;
+  border:none;background:rgba(8,9,12,.72);color:#fff;cursor:pointer;
+  display:grid;place-items:center;z-index:3;opacity:0;transform:scale(.85);
+  transition:opacity .2s,transform .2s,background .2s,color .2s;
+  backdrop-filter:blur(6px);
+}
+.card:hover .fav,.fav.on{opacity:1;transform:scale(1)}
+.fav:hover{background:rgba(8,9,12,.9)}
+.fav.on{color:var(--lime)}
+.fav.on svg{fill:var(--lime)}
+
+/* ===== PAINEL DE CONTA ===== */
+.painel{
+  position:fixed;inset:0;z-index:200;background:rgba(4,5,8,.74);
+  backdrop-filter:blur(5px);display:grid;place-items:center;padding:20px;
+  animation:fadeIn .2s ease;
+}
+.painel[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.painel-box{
+  position:relative;width:min(100%,420px);max-height:88vh;overflow-y:auto;
+  background:#11141b;border:1px solid var(--line);border-radius:17px;padding:24px 22px;
+  box-shadow:0 40px 90px -30px #000;animation:pop .3s var(--ease-out);
+}
+.pclose{
+  position:absolute;top:12px;right:12px;width:29px;height:29px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface);color:var(--mute);
+  font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;
+}
+.pclose:hover{color:var(--paper)}
+.ptabs{display:flex;gap:5px;margin-bottom:14px}
+.ptab{
+  flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--mute);font:inherit;font-size:12.8px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.ptab.ativo{background:var(--lime);border-color:transparent;color:var(--ink);font-weight:700}
+.ptab .fnum{font-size:10.5px;opacity:.65}
+.pnota{font-size:12px;line-height:1.6;color:var(--mute-2);margin-bottom:15px}
+.pnota strong{color:#c9d1de}
+.pform{display:flex;flex-direction:column;gap:11px}
+.pform label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-weight:600;color:var(--mute-2);letter-spacing:.03em;text-transform:uppercase}
+.pform label.opc span{text-transform:none;letter-spacing:0;font-weight:400;color:#5c6577}
+.pform input{
+  padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#0d1016;
+  color:var(--paper);font:inherit;font-size:13.5px;
+}
+.pform input:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(212,255,63,.12)}
+.pbtn{
+  margin-top:4px;padding:11px;border-radius:9px;border:none;background:var(--lime);color:var(--ink);
+  font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;transition:filter .2s;
+}
+.pbtn:hover{filter:brightness(1.08)}
+.pbtn:disabled{opacity:.6;cursor:wait}
+.perro{font-size:12px;color:#ff8080;margin-top:2px}
+.pfine{font-size:11px;color:#5c6577;text-align:center;margin-top:14px}
+.puser{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.puser .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:800;text-transform:uppercase}
+.puser .avatar.g{background:var(--lime);color:var(--ink)}
+.puser strong{font-size:14px;color:var(--paper);display:block}
+.pemail{font-size:11px;color:var(--mute-2)}
+.plista{display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto}
+.pfav{display:flex;align-items:center;gap:9px;padding:8px;border-radius:9px;background:var(--surface);border:1px solid var(--line-soft)}
+.pfav img,.pfav .pimg{width:40px;height:40px;border-radius:6px;object-fit:cover;background:#1a1f28;flex-shrink:0}
+.pfav-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pfav-loja{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute-2)}
+.pfav-tit{font-size:11.8px;color:#c9d1de;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.pfav-tit:hover{color:var(--lime)}
+.pfav-preco{font-size:12.5px;font-weight:700;color:var(--paper)}
+.pdel{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--mute-2);cursor:pointer;flex-shrink:0;font-size:14px;line-height:1}
+.pdel:hover{color:#ff8080;border-color:#ff8080}
+.pvazio{font-size:12.4px;line-height:1.7;color:var(--mute-2);text-align:center;padding:22px 8px}
+.pvazio strong{color:var(--lime)}
+.pbusca{
+  display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface);color:#c9d1de;
+  font:inherit;font-size:12.6px;cursor:pointer;text-align:left;transition:all .2s;
+}
+.pbusca:hover{border-color:var(--lime);color:var(--paper)}
+.plimpar{
+  margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--mute-2);font:inherit;font-size:11.5px;cursor:pointer;
+}
+.plimpar:hover{color:#ff8080;border-color:#ff8080}
+.psair{
+  width:100%;margin-top:16px;padding:9px;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--mute);font:inherit;font-size:12.5px;cursor:pointer;
+}
+.psair:hover{color:#ff8080;border-color:#ff8080}
+body.painel-aberto{overflow:hidden}
 /* ===== FILTRO POR LOJA ===== */
 .filtro{
   display:flex;gap:6px;flex-wrap:wrap;padding:11px 14px;
@@ -622,18 +823,62 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
     <nav>
       <a class="logo" href="#top"><span class="mark">P</span>Precinmix</a>
       <div class="links">
-        <a href="#comparar">Comparar</a>
-        <a href="#recursos">Como funciona</a>
-        <a href="#categorias">Categorias</a>
-        <a href="#transparencia">Transparência</a>
+        <a data-aba="inicio" href="#inicio">Início</a>
+        <a data-aba="comparar" href="#comparar">Comparar</a>
+
+        <div class="menu" data-menu="loja">
+          <a data-aba="loja" href="#loja">Pesquisar em
+            <svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+          <div class="drop drop-loja" id="menuLojas"></div>
+        </div>
+
+        <div class="menu" data-menu="cats">
+          <a data-aba="categorias" href="#categorias">Categorias
+            <svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+          <div class="drop drop-cats" id="menuCats"></div>
+        </div>
+
+        <div class="menu" data-menu="sobre">
+          <a data-aba="sobre" href="#sobre">Sobre
+            <svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+          <div class="drop drop-sobre">
+            <a data-aba="sobre" href="#sobre">Como funciona</a>
+            <a data-aba="sobre" href="#sobre">Transparência</a>
+            <a data-aba="sobre" href="#sobre">Contato</a>
+            <a href="privacidade.html">Política de privacidade</a>
+          </div>
+        </div>
       </div>
-      <a class="cta" href="#contato">Avisamos você</a>
+      <div class="hdr-right">
+        <button type="button" class="btn-conta" id="btnConta" aria-label="Entrar na conta"></button>
+      </div>
     </nav>
   </div>
 </header>
 
 <main id="top">
 
+  <!-- ============ ABA: INÍCIO ============ -->
+  <section data-view="inicio" class="view">
+    <div class="wrap">
+      <div class="view-head reveal">
+        <div class="eyebrow">Início</div>
+        <h1>O que o pessoal está<br><em class="hl">comprando agora.</em></h1>
+        <p class="lead">As melhores ofertas de Mercado Livre, Shopee, Amazon e AliExpress,
+          ordenadas do menor preço. Atualiza sozinho.</p>
+      </div>
+
+      <div class="ichips" id="inicioChips"></div>
+      <p class="icont" id="inicioCont"></p>
+
+      <div class="grade grade-inicio" id="inicioGrade"></div>
+    </div>
+  </section>
+
+  <!-- ============ ABA: COMPARAR ============ -->
   <!-- ================= HERO ================= -->
   <section class="hero">
     <div class="hero-bg"></div>
@@ -714,7 +959,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
   </section>
 
   <!-- ================= COMPARAR (demo) ================= -->
-  <section id="comparar">
+  <section id="comparar" data-view="comparar" class="view">
     <div class="wrap">
       <div class="reveal">
         <div class="eyebrow">Lado a lado</div>
@@ -798,7 +1043,120 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
   </section>
 
   <!-- ================= RECURSOS ================= -->
-  <section id="recursos">
+  
+
+  <!-- ================= CATEGORIAS ================= -->
+  
+
+  <!-- ================= PASSOS ================= -->
+  <section>
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Como usar</div>
+        <h2>Três passos. Nenhuma pegadinha.</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal" data-d="1">
+          <div class="k">PASSO 01</div>
+          <h3>Você busca</h3>
+          <p>Digite o produto em português, do jeito que você falaria. Sem filtro, sem palavra-chave técnica, sem criar conta.</p>
+        </div>
+        <div class="step reveal" data-d="2">
+          <div class="k">PASSO 02</div>
+          <h3>A gente compara</h3>
+          <p>O Precinmix junta o mesmo item das lojas parceiras e ordena do menor para o maior preço — com frete quando a loja informa.</p>
+        </div>
+        <div class="step reveal" data-d="3">
+          <div class="k">PASSO 03</div>
+          <h3>Você compra na loja</h3>
+          <p>Você é levado direto ao anúncio original, com o vendedor, a nota e a política de troca da loja. O carrinho é dela, não nosso.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRANSPARÊNCIA ================= -->
+  
+
+  <!-- ================= FAQ ================= -->
+  <section>
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Dúvidas</div>
+        <h2>O que todo mundo pergunta.</h2>
+      </div>
+
+      <div class="faq reveal" data-d="2">
+        <details class="q">
+          <summary>O Precinmix vende produto?</summary>
+          <div class="a">Não. O Precinmix não tem loja, não tem estoque e não processa pagamento. Ele só mostra onde o mesmo produto está mais barato e leva você até a página oficial da loja, onde tudo acontece: pagamento, nota fiscal, entrega, troca e garantia.</div>
+        </details>
+        <details class="q">
+          <summary>O preço aqui é diferente do preço na loja?</summary>
+          <div class="a">Não deveria ser. Mas promoção, cupom e frete mudam de minuto em minuto, então <b>sempre confirme o valor final no carrinho da loja antes de concluir a compra</b>. Preço e disponibilidade podem mudar sem aviso.</div>
+        </details>
+        <details class="q">
+          <summary>Preciso criar conta ou pagar algo?</summary>
+          <div class="a">Não. Nem cadastro, nem mensalidade, nem assinatura. Você abre o site e busca. É gratuito para quem compra e continuará sendo.</div>
+        </details>
+        <details class="q">
+          <summary>Vocês guardam meus dados?</summary>
+          <div class="a">Não pedimos dado pessoal nenhum: nenhum nome, e-mail, CPF ou cartão passa por aqui. Os detalhes estão na <a href="privacidade.html">Política de Privacidade</a>.</div>
+        </details>
+        <details class="q">
+          <summary>Por que devo confiar no Precinmix?</summary>
+          <div class="a">Porque não há motivo para desconfiar: o site não cobra nada, não pede seus dados, não fica com seu dinheiro e identifica os links de afiliado. Nossa única fonte de renda é a comissão que a loja paga — e ela nunca sai do seu bolso.</div>
+        </details>
+      </div>
+
+      <div class="band reveal" data-d="3">
+        <h2>Quer saber quando as buscas abrirem?</h2>
+        <p>Estamos conectando as lojas parceiras. Deixe seu e-mail e avisamos no dia do lançamento — sem spam, sem venda de lista.</p>
+        <div class="row">
+          <a class="btn-primary" href="mailto:contato@precinmix.com.br?subject=Quero%20ser%20avisado%20do%20lan%C3%A7amento%20do%20Precinmix">Avisar-me do lançamento</a>
+          <a class="btn-ghost" href="#comparar">Ver como vai funcionar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ ABA: CATEGORIAS ============ -->
+  <section data-view="categorias" class="view">
+    <div class="wrap">
+      <div class="view-head">
+        <div class="eyebrow">Categorias</div>
+        <h1>O que você vai<br><em class="hl">encontrar por aqui.</em></h1>
+        <p class="lead">Clique numa categoria para ver as melhores ofertas dela.</p>
+      </div>
+      <div class="cats" id="catsGrade"></div>
+      <div class="grade cats-res" id="catsResultado"></div>
+    </div>
+  </section>
+  <!-- ============ ABA: PESQUISAR EM UMA LOJA ============ -->
+  <section data-view="loja" class="view">
+    <div class="wrap">
+      <div class="view-head">
+        <div class="eyebrow">Pesquisa única</div>
+        <h1>Escolha a loja e<br><em class="hl">pesquise só nela.</em></h1>
+        <p class="lead">Sem comparar. O preço é o da loja escolhida — nada de misturar.</p>
+      </div>
+
+      <div class="loja-opts" id="lojaOpcoes"></div>
+
+      <form class="search search-loja" id="fLoja" autocomplete="off">
+        <input type="search" id="qLoja" placeholder="O que você procura nessa loja? Ex: geladeira" aria-label="Buscar na loja">
+        <button type="submit">Pesquisar
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <p class="icont" id="lojaCont"></p>
+      <div class="grade" id="lojaResultado"></div>
+    </div>
+  </section>
+
+  <!-- ============ ABA: SOBRE ============ -->
+  <section data-view="sobre" class="view">
+<div class="bloco">
     <div class="wrap">
       <div class="reveal">
         <div class="eyebrow">Como funciona</div>
@@ -849,57 +1207,8 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- ================= CATEGORIAS ================= -->
-  <section id="categorias">
-    <div class="wrap">
-      <div class="reveal">
-        <div class="eyebrow">Categorias</div>
-        <h2>O que você vai encontrar por aqui.</h2>
-      </div>
-      <div class="cats reveal" data-d="2">
-        <div class="cat"><span class="g">📱</span><span class="t">Eletrônicos &amp; Celular</span><span class="c">fones, smartwatch, TV</span></div>
-        <div class="cat"><span class="g">🏠</span><span class="t">Casa &amp; Cozinha</span><span class="c">air fryer, panela, café</span></div>
-        <div class="cat"><span class="g">💻</span><span class="t">Informática &amp; Setup</span><span class="c">SSD, placa de vídeo, teclado</span></div>
-        <div class="cat"><span class="g">🎮</span><span class="t">Games</span><span class="c">console, cadeira, periférico</span></div>
-        <div class="cat"><span class="g">👟</span><span class="t">Moda &amp; Calçados</span><span class="c">tênis, camiseta, bolsa</span></div>
-        <div class="cat"><span class="g">💄</span><span class="t">Beleza &amp; Cuidados</span><span class="c">perfume, skincare, cabelo</span></div>
-        <div class="cat"><span class="g">🐶</span><span class="t">Pet</span><span class="c">ração, areia, brinquedo</span></div>
-        <div class="cat"><span class="g">🔧</span><span class="t">Ferramentas &amp; Automotivo</span><span class="c">furadeira, pneu, som</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= PASSOS ================= -->
-  <section>
-    <div class="wrap">
-      <div class="reveal">
-        <div class="eyebrow">Como usar</div>
-        <h2>Três passos. Nenhuma pegadinha.</h2>
-      </div>
-      <div class="steps">
-        <div class="step reveal" data-d="1">
-          <div class="k">PASSO 01</div>
-          <h3>Você busca</h3>
-          <p>Digite o produto em português, do jeito que você falaria. Sem filtro, sem palavra-chave técnica, sem criar conta.</p>
-        </div>
-        <div class="step reveal" data-d="2">
-          <div class="k">PASSO 02</div>
-          <h3>A gente compara</h3>
-          <p>O Precinmix junta o mesmo item das lojas parceiras e ordena do menor para o maior preço — com frete quando a loja informa.</p>
-        </div>
-        <div class="step reveal" data-d="3">
-          <div class="k">PASSO 03</div>
-          <h3>Você compra na loja</h3>
-          <p>Você é levado direto ao anúncio original, com o vendedor, a nota e a política de troca da loja. O carrinho é dela, não nosso.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= TRANSPARÊNCIA ================= -->
-  <section id="transparencia">
+  </div>
+<div class="bloco">
     <div class="wrap">
       <div class="reveal">
         <div class="eyebrow">Transparência</div>
@@ -926,48 +1235,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- ================= FAQ ================= -->
-  <section>
-    <div class="wrap">
-      <div class="reveal">
-        <div class="eyebrow">Dúvidas</div>
-        <h2>O que todo mundo pergunta.</h2>
-      </div>
-
-      <div class="faq reveal" data-d="2">
-        <details class="q">
-          <summary>O Precinmix vende produto?</summary>
-          <div class="a">Não. O Precinmix não tem loja, não tem estoque e não processa pagamento. Ele só mostra onde o mesmo produto está mais barato e leva você até a página oficial da loja, onde tudo acontece: pagamento, nota fiscal, entrega, troca e garantia.</div>
-        </details>
-        <details class="q">
-          <summary>O preço aqui é diferente do preço na loja?</summary>
-          <div class="a">Não deveria ser. Mas promoção, cupom e frete mudam de minuto em minuto, então <b>sempre confirme o valor final no carrinho da loja antes de concluir a compra</b>. Preço e disponibilidade podem mudar sem aviso.</div>
-        </details>
-        <details class="q">
-          <summary>Preciso criar conta ou pagar algo?</summary>
-          <div class="a">Não. Nem cadastro, nem mensalidade, nem assinatura. Você abre o site e busca. É gratuito para quem compra e continuará sendo.</div>
-        </details>
-        <details class="q">
-          <summary>Vocês guardam meus dados?</summary>
-          <div class="a">Não pedimos dado pessoal nenhum: nenhum nome, e-mail, CPF ou cartão passa por aqui. Os detalhes estão na <a href="privacidade.html">Política de Privacidade</a>.</div>
-        </details>
-        <details class="q">
-          <summary>Por que devo confiar no Precinmix?</summary>
-          <div class="a">Porque não há motivo para desconfiar: o site não cobra nada, não pede seus dados, não fica com seu dinheiro e identifica os links de afiliado. Nossa única fonte de renda é a comissão que a loja paga — e ela nunca sai do seu bolso.</div>
-        </details>
-      </div>
-
-      <div class="band reveal" data-d="3">
-        <h2>Quer saber quando as buscas abrirem?</h2>
-        <p>Estamos conectando as lojas parceiras. Deixe seu e-mail e avisamos no dia do lançamento — sem spam, sem venda de lista.</p>
-        <div class="row">
-          <a class="btn-primary" href="mailto:contato@precinmix.com.br?subject=Quero%20ser%20avisado%20do%20lan%C3%A7amento%20do%20Precinmix">Avisar-me do lançamento</a>
-          <a class="btn-ghost" href="#comparar">Ver como vai funcionar</a>
-        </div>
-      </div>
-    </div>
+  </div>
   </section>
 </main>
 
@@ -1012,6 +1280,8 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
 
 <script src="afiliados.js"></script>
 <script src="busca.js"></script>
+<script src="conta.js"></script>
+<script src="nav.js"></script>
 <script>
 /* ---------- ano ---------- */
 document.getElementById('y').textContent = new Date().getFullYear();
@@ -1137,6 +1407,7 @@ function cardProduto(o, indice, menor) {
   '<a class="card' + (temPreco ? '' : ' atalho-card') + (ehMelhor ? ' melhor' : '') + '" ' +
     'href="' + esc(o.url) + '" target="_blank" rel="noopener nofollow sponsored">' +
     '<div class="foto">' + foto +
+      (window.ContaPrecinMix && o.produtoId ? window.ContaPrecinMix.botaoFavorito(o) : '') +
       (ehMelhor ? '<span class="selo">menor</span>' : '') +
       (!temPreco ? '<span class="icone-busca">' +
         '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -1218,6 +1489,7 @@ async function rodarBusca() {
   }).join('');
 
   montarAtalhos(termo, ofertas);
+  if (window.ContaPrecinMix) window.ContaPrecinMix.marcarBotoes();
 }
 
 function nomeLoja(id) {
@@ -1261,5 +1533,7 @@ document.querySelectorAll('.chip').forEach(function(c){
   });
 });
 </script>
+<!-- ===== PAINEL DE CONTA (login opcional) ===== -->
+<div class="painel" id="painelConta" hidden></div>
 </body>
 </html>

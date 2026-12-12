@@ -15,6 +15,7 @@
 
 import { buscarAliExpress } from './coletor-aliexpress.js';
 import { buscarAmazon } from './coletor-amazon.js';
+import * as auth from './auth.js';
 
 // ---- chaves públicas de afiliado (não são senha) ----
 const CHAVES = {
@@ -33,6 +34,35 @@ export default {
 
     if (url.pathname === '/api/buscar') {
       return buscar(url);
+    }
+
+    // ---- login opcional + dados do usuário ----
+    const p = url.pathname;
+    const m = request.method;
+
+    if (p.startsWith('/api/auth/') || p.startsWith('/api/favoritos') ||
+        p.startsWith('/api/buscas')) {
+      try {
+        if (p === '/api/auth/registrar' && m === 'POST') return auth.registrar(request, env);
+        if (p === '/api/auth/entrar'    && m === 'POST') return auth.entrar(request, env);
+        if (p === '/api/auth/sair'      && m === 'POST') return auth.sair(request, env);
+        if (p === '/api/auth/eu')                        return auth.quemSou(request, env);
+
+        if (p === '/api/favoritos' && m === 'GET')       return auth.listarFavoritos(request, env);
+        if (p === '/api/favoritos' && m === 'POST')      return auth.alternarFavorito(request, env);
+
+        if (p === '/api/buscas' && m === 'GET')          return auth.listarBuscas(request, env);
+        if (p === '/api/buscas' && m === 'POST')         return auth.salvarBusca(request, env);
+        if (p === '/api/buscas' && m === 'DELETE')       return auth.apagarBusca(request, env);
+
+        return new Response(JSON.stringify({ erro: 'rota inexistente' }), {
+          status: 404, headers: { 'content-type': 'application/json' }
+        });
+      } catch (e) {
+        return new Response(JSON.stringify({ ok: false, erro: 'erro interno' }), {
+          status: 500, headers: { 'content-type': 'application/json' }
+        });
+      }
     }
 
     return env.ASSETS.fetch(request);
