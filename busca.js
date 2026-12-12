@@ -69,12 +69,18 @@ function ofertasLocais(termo, loja) {
   }
 
   if (quer('shopee') && cfg.shopee) {
+    // usa o link personalizado oficial quando o termo tem um;
+    // senão vai para a busca simples (sem prometer comissão)
+    var kS = termo.trim().toLowerCase().replace(/\s+/g, ' ');
+    var linkOficial = (cfg.shopee.links &&
+      Object.prototype.hasOwnProperty.call(cfg.shopee.links, kS))
+      ? cfg.shopee.links[kS] : null;
+
     out.push({
       loja: 'shopee', nome: 'Shopee', preco: null, escopo: 'busca',
       titulo: 'Todos os resultados para "' + termo + '"',
-      url: 'https://shopee.com.br/search?keyword=' + encPlus +
-           '&utm_source=an_18357560194&utm_media=affiliates&utm_content=precinmix',
-      nota: 'lista completa filtrada'
+      url: linkOficial || ('https://shopee.com.br/search?keyword=' + encPlus),
+      nota: linkOficial ? 'link oficial de afiliado' : 'lista completa filtrada'
     });
   }
 
@@ -117,15 +123,29 @@ function linkBuscaLoja(loja, termo) {
         (cfg.mercadolivre ? '?matt_word=' + cfg.mercadolivre.matt_word +
           '&matt_tool=' + cfg.mercadolivre.matt_tool : '');
     case 'shopee':
-      return 'https://shopee.com.br/search?keyword=' + (encPlus || enc) +
-        '&utm_source=an_18357560194&utm_medium=affiliates&utm_content=precinmix';
+      // ATENÇÃO: utm_source NÃO registra comissão na Shopee.
+      // O rastreio real vem de mmp_pid + uls_trackid, que só existem nos
+      // links personalizados do painel (s.shopee.com.br/...).
+      // Sem link personalizado -> manda para a busca da Shopee com o id,
+      // mas avisamos que a comissão depende do link oficial.
+      if (cfg.shopee && cfg.shopee.links) {
+        var k = termo.trim().toLowerCase().replace(/\s+/g, ' ');
+        var exato = Object.prototype.hasOwnProperty.call(cfg.shopee.links, k);
+        if (exato) return cfg.shopee.links[k];
+      }
+      return 'https://shopee.com.br/search?keyword=' + (encPlus || enc);
     case 'amazon':
       return 'https://www.amazon.com.br/s?k=' + encPlus +
         (cfg.amazon ? '&tag=' + cfg.amazon.tag : '');
     case 'aliexpress':
+      // o AliExpress só rastreia direito com sk + aff_platform + terminal_id
       return 'https://pt.aliexpress.com/w/wholesale-' +
         termo.trim().replace(/\s+/g, '-') + '.html' +
-        (cfg.aliexpress ? '?sk=' + cfg.aliexpress.sk : '');
+        (cfg.aliexpress
+          ? '?sk=' + cfg.aliexpress.sk +
+            '&aff_platform=' + cfg.aliexpress.aff_platform +
+            (cfg.aliexpress.terminal_id ? '&terminal_id=' + cfg.aliexpress.terminal_id : '')
+          : '');
     default:
       return '#';
   }
