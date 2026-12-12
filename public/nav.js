@@ -44,6 +44,20 @@ function irPara(aba, opcoes) {
   mostrarAba();
   window.scrollTo({ top: 0, behavior: 'auto' });
 
+  // rolar até um bloco específico dentro da aba (ex.: Sobre → Transparência)
+  if (o.alvo) {
+    const el = document.getElementById(o.alvo);
+    if (el) {
+      // espera o navegador pintar a aba antes de medir a posição
+      requestAnimationFrame(() => {
+        const topo = el.getBoundingClientRect().top + window.scrollY - 92;
+        window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
+        el.classList.add('pisca');
+        setTimeout(() => el.classList.remove('pisca'), 1400);
+      });
+    }
+  }
+
   // termo vindo de fora (ex.: busca salva no Perfil) dispara a pesquisa
   if (o.termo) {
     const q = document.getElementById('q');
@@ -431,7 +445,11 @@ document.addEventListener('click', e => {
   if (!a) return;
   e.preventDefault();
   fecharMenus();
-  irPara(a.dataset.aba, { loja: a.dataset.abaLoja, termo: a.dataset.abaTermo });
+  irPara(a.dataset.aba, {
+    loja: a.dataset.abaLoja,
+    termo: a.dataset.abaTermo,
+    alvo: a.dataset.alvo
+  });
 });
 
 /* ---------------- menus: abrem no hover E no clique ---------------- */

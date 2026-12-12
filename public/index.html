@@ -266,6 +266,25 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 }
 .view-head .lead{font-size:15px;color:var(--mute);max-width:56ch;line-height:1.65}
 .bloco{padding:30px 0}
+/* bloco alvo do menu Sobre: dá um pulso para você ver onde chegou */
+.bloco.pisca{animation:piscaBloco 1.4s ease}
+@keyframes piscaBloco{
+  0%{box-shadow:inset 0 0 0 0 rgba(212,255,63,0)}
+  25%{box-shadow:inset 0 0 0 2px rgba(212,255,63,.5)}
+  100%{box-shadow:inset 0 0 0 0 rgba(212,255,63,0)}
+}
+
+/* ===== CONTATO ===== */
+.contato-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:11px;margin-top:22px}
+.contato-item{
+  display:flex;flex-direction:column;gap:3px;padding:18px 18px 20px;border-radius:13px;
+  border:1px solid var(--line);background:var(--surface);text-decoration:none;
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.contato-item:hover{border-color:rgba(212,255,63,.45);background:rgba(212,255,63,.05);transform:translateY(-2px)}
+.ci-ico{font-size:19px;margin-bottom:5px}
+.ci-t{font-size:13.5px;font-weight:650;color:var(--paper)}
+.ci-v{font-size:11.5px;color:var(--mute-2);word-break:break-word}
 
 /* ===== MENU COM DROPDOWN ===== */
 .links .menu{position:relative}
@@ -917,9 +936,9 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
             <svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
           </a>
           <div class="drop drop-sobre">
-            <a data-aba="sobre" href="#sobre">Como funciona</a>
-            <a data-aba="sobre" href="#sobre">Transparência</a>
-            <a data-aba="sobre" href="#sobre">Contato</a>
+            <a href="#sobre" data-aba="sobre" data-alvo="como-funciona">Como funciona</a>
+            <a href="#sobre" data-aba="sobre" data-alvo="transparencia">Transparência</a>
+            <a href="#sobre" data-aba="sobre" data-alvo="contato">Contato</a>
             <a href="privacidade.html">Política de privacidade</a>
           </div>
         </div>
@@ -1236,7 +1255,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
 
   <!-- ============ ABA: SOBRE ============ -->
   <section data-view="sobre" class="view">
-<div class="bloco">
+<div class="bloco" id="como-funciona">
     <div class="wrap">
       <div class="reveal">
         <div class="eyebrow">Como funciona</div>
@@ -1288,7 +1307,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
       </div>
     </div>
   </div>
-<div class="bloco">
+<div class="bloco" id="transparencia">
     <div class="wrap">
       <div class="reveal">
         <div class="eyebrow">Transparência</div>
@@ -1313,6 +1332,36 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
           <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Preço igual ao da loja</span>
           <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Link afiliado identificado</span>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- contato -->
+  <div class="bloco" id="contato">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="eyebrow">Contato</div>
+        <h2>Fala com a gente.</h2>
+        <p class="lead">Erro de preço, loja que sumiu, sugestão de categoria — tudo chega
+          na nossa caixa e a gente lê.</p>
+      </div>
+
+      <div class="contato-grade">
+        <a class="contato-item" href="mailto:contato@precinmix.com.br">
+          <span class="ci-ico">✉️</span>
+          <span class="ci-t">E-mail</span>
+          <span class="ci-v">contato@precinmix.com.br</span>
+        </a>
+        <a class="contato-item" href="https://www.facebook.com/groups/gemix" target="_blank" rel="noopener">
+          <span class="ci-ico">💬</span>
+          <span class="ci-t">Comunidade</span>
+          <span class="ci-v">GEMIX no Facebook</span>
+        </a>
+        <a class="contato-item" href="privacidade.html">
+          <span class="ci-ico">🔒</span>
+          <span class="ci-t">Privacidade</span>
+          <span class="ci-v">Como tratamos seus dados</span>
+        </a>
       </div>
     </div>
   </div>
@@ -1368,7 +1417,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
 
 </main>
 
-<footer id="contato">
+<footer id="rodape">
   <div class="wrap">
     <div class="fgrid">
       <div class="fabout">
