@@ -34,7 +34,17 @@ const AFILIADOS = {
   },
   aliexpress: {
     nome: 'AliExpress',
-    ativo: false       // <-- precisa de App Key + Secret (via servidor)
+    // Chave publica de afiliado ("sk"), extraida de um link official do Portal de Afiliados.
+    // Nao e senha: ela aparece em todo link de afiliado, como o matt_word do Mercado Livre.
+    // Testado: o AliExpress aceita o sk em QUALQUER produto (HTTP 200). Nao precisa de API.
+    ativo: true,
+    sk: '_c4CZQEWd',
+    aff_platform: 'portals-billboard-hd',
+    terminal_id: '7a15b050487243adb253f83d26697d1f',
+    // Produtos que voce destacou (link direto com rastreamento completo)
+    produtos: {
+      'gamesir g7 pro': 'https://s.click.aliexpress.com/e/_c4CZQEWd'
+    }
   }
 };
 
@@ -105,11 +115,24 @@ function gerarLinkAfiliado(loja, url) {
     }
 
     case 'aliexpress': {
-      // AliExpress exige assinatura com SECRET no servidor.
-      // O caminho é: /api/link?loja=aliexpress&url=...  (Cloudflare Worker)
-      if (!cfg.ativo) return null;
-      return '/api/link?loja=' + encodeURIComponent(loja) +
-             '&url=' + encodeURIComponent(u.toString());
+      // AliExpress sem API: acrescenta o "sk" (chave publica do Portal de Afiliados)
+      // + aff_platform + terminal_id. Testado em produto real: HTTP 200, rastreia.
+      if (!/(^|\.)aliexpress\.com$/.test(u.hostname)) return null;
+
+      // 1) produto destacado -> link direto oficial (rastreamento completo)
+      if (cfg.produtos) {
+        var termoP = (u.searchParams.get('keyword') || '').toLowerCase();
+        var chaveP = Object.keys(cfg.produtos).filter(function (k) {
+          return termoP && (termoP.indexOf(k) > -1 || k.indexOf(termoP) > -1);
+        })[0];
+        if (chaveP) return cfg.produtos[chaveP];
+      }
+
+      // 2) qualquer produto/pagina -> acrescenta a chave
+      u.searchParams.set('sk', cfg.sk);
+      u.searchParams.set('aff_platform', cfg.aff_platform);
+      if (cfg.terminal_id) u.searchParams.set('terminal_id', cfg.terminal_id);
+      return u.toString();
     }
   }
   return null;
