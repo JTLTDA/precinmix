@@ -195,7 +195,7 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 
 /* ============ RESULTADOS DA BUSCA ============ */
 .render{
-  margin-top:34px;scroll-margin-top:96px;max-width:660px;border:1px solid var(--line);
+  margin-top:34px;scroll-margin-top:96px;max-width:1100px;width:100%;border:1px solid var(--line);
   border-radius:18px;background:linear-gradient(180deg,#171b23,#101319);
   overflow:hidden;box-shadow:0 40px 90px -50px #000;animation:pop .45s var(--ease-out);
 }
@@ -256,7 +256,23 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 @keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 .vazio{padding:26px 20px;font-size:13.8px;color:var(--mute-2);text-align:center}
 .rnota{margin:0;padding:12px 18px;font-size:11.6px;line-height:1.6;color:#5c6577;border-top:1px solid var(--line-soft);background:rgba(0,0,0,.2)}
-/* ---- destaque do menor preco ---- */
+/* ===== FILTRO POR LOJA ===== */
+.filtro{
+  display:flex;gap:6px;flex-wrap:wrap;padding:11px 14px;
+  border-bottom:1px solid var(--line-soft);background:rgba(0,0,0,.18);
+}
+.fbtn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface);color:var(--mute);font:inherit;font-size:12.2px;font-weight:550;
+  cursor:pointer;transition:color .2s,border-color .2s,background .2s;
+}
+.fbtn:hover{color:var(--paper);border-color:var(--mute-2)}
+.fbtn.ativo{background:var(--lime);border-color:transparent;color:var(--ink);font-weight:700}
+.fbtn .fnum{font-size:10.5px;opacity:.65;font-variant-numeric:tabular-nums}
+.fbtn.ativo .fnum{opacity:.8}
+
+/* ===== DESTAQUE DO MENOR PRECO ===== */
 .menor{
   display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;
   padding:14px 18px;border-bottom:1px solid var(--line-soft);
@@ -265,30 +281,88 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 .menor .mtag{font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--lime)}
 .menor .mvalor{
   grid-row:1/3;grid-column:2;font-family:"Bricolage Grotesque",Inter,sans-serif;
-  font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--lime);line-height:1;
+  font-size:27px;font-weight:800;letter-spacing:-.03em;color:var(--lime);line-height:1;
 }
 .menor .mloja{font-size:13px;font-weight:650;color:var(--paper)}
-.menor .mtit{grid-column:1;font-size:11.8px;color:var(--mute-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menor .mtit{grid-column:1;font-size:11.8px;color:var(--mute-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52ch}
 
-/* ---- foto do produto ---- */
-.resultado .foto{
-  width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--surface-2);
-  border:1px solid var(--line);grid-row:1/2;
+/* ===== GRADE DE PRODUTOS ===== */
+.grade{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));
+  gap:10px;padding:14px;
 }
-.resultado .foto.sem{display:block;background:linear-gradient(135deg,#1b2029,#13161c)}
-.resultado .preco{
-  font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:16.5px;font-weight:800;
-  letter-spacing:-.03em;color:var(--paper);line-height:1.1;text-align:right;
+.card{
+  display:flex;flex-direction:column;border-radius:12px;overflow:hidden;
+  border:1px solid var(--line);background:var(--surface);
+  transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;
+  min-width:0;
 }
-.resultado .preco.busca{font-size:11.6px;font-weight:500;letter-spacing:0;color:var(--mute-2);font-family:Inter,sans-serif}
-.resultado.melhor{background:rgba(212,255,63,.06)}
-.resultado.melhor .preco{color:var(--lime)}
-.resultado .badge{
-  font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--ink);background:var(--lime);padding:2px 4px;border-radius:4px;margin-left:7px;
-  vertical-align:2px;
+.card:hover{transform:translateY(-3px);border-color:rgba(212,255,63,.4);box-shadow:0 18px 34px -22px #000}
+.card .foto{
+  position:relative;aspect-ratio:1/1;background:#fff;display:grid;place-items:center;overflow:hidden;
 }
-.resultado.sem-preco{opacity:.88}
+.card .foto img{width:100%;height:100%;object-fit:contain;padding:7px;transition:transform .35s var(--ease)}
+.card:hover .foto img{transform:scale(1.05)}
+.card .foto.vazia img{display:none}
+.card .foto.vazia{background:linear-gradient(135deg,#1b2029,#13161c)}
+.card .selo{
+  position:absolute;top:7px;left:7px;font-size:9px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--lime);color:var(--ink);
+  padding:3px 6px;border-radius:5px;z-index:2;
+}
+.card.melhor{border-color:rgba(212,255,63,.55);box-shadow:0 0 0 1px rgba(212,255,63,.25)}
+.icone-busca{color:var(--lime);opacity:.8}
+.card .corpo{display:flex;flex-direction:column;gap:4px;padding:9px 10px 11px}
+.card .loja-chipe{
+  font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--mute-2);
+}
+.card .nome{
+  font-size:12px;line-height:1.35;color:#c9d1de;font-weight:450;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:32px;
+}
+.card .preco{
+  font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:17px;font-weight:800;
+  letter-spacing:-.03em;color:var(--paper);line-height:1.1;margin-top:2px;
+}
+.card.melhor .preco{color:var(--lime)}
+.card .preco.ver{
+  font-family:Inter,sans-serif;font-size:11px;font-weight:600;letter-spacing:0;
+  color:var(--lime);line-height:1.3;
+}
+.card .nota{font-size:10.2px;color:#5c6577;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.atalho-card{background:linear-gradient(160deg,#151922,#101319)}
+
+/* ===== ATALHOS PARA A BUSCA NA LOJA ===== */
+.atalhos{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:13px 14px;border-top:1px solid var(--line-soft);background:rgba(0,0,0,.16);
+}
+.atalhos-lbl{font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--mute-2)}
+.atalho{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;
+  border:1px solid var(--line);background:var(--surface);color:#c9d1de;
+  font-size:12.2px;font-weight:550;transition:color .2s,border-color .2s,background .2s;
+}
+.atalho:hover{color:var(--ink);background:var(--lime);border-color:transparent}
+
+/* ===== SVG / SHIMMER ===== */
+.skel-card{height:236px;border-radius:12px;border:1px solid var(--line-soft);
+  background:linear-gradient(90deg,#12161d,#1a1f28,#12161d);background-size:200% 100%;
+  animation:shimmer 1.3s infinite linear}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.vazio{grid-column:1/-1;padding:34px 20px;font-size:13.6px;line-height:1.8;color:var(--mute-2);text-align:center}
+.vazio a{color:var(--lime);font-weight:600}
+.rnota{margin:0;padding:12px 18px;font-size:11.6px;line-height:1.6;color:#5c6577;border-top:1px solid var(--line-soft);background:rgba(0,0,0,.2)}
+
+@media(max-width:620px){
+  .grade{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:10px}
+  .menor .mvalor{font-size:22px}
+  .filtro{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .filtro::-webkit-scrollbar{display:none}
+  .fbtn{white-space:nowrap}
+}
 /* ============ STATS BAR ============ */
 .stats{
   margin-top:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
@@ -604,14 +678,24 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
             <button type="button" class="rfechar" id="fecharRes" aria-label="Fechar resultados">&times;</button>
           </div>
         </div>
+
+        <!-- filtro por loja -->
+        <div class="filtro" id="filtro" role="tablist" aria-label="Filtrar por loja"></div>
+
+        <!-- destaque do menor preco -->
         <div class="menor" id="menorBox" hidden></div>
-        <div class="rlista" id="lista"></div>
+
+        <!-- grade de produtos -->
+        <div class="grade" id="grade"></div>
+
+        <!-- atalhos: abrir a busca de cada loja -->
+        <div class="atalhos" id="atalhos"></div>
+
         <p class="rnota">
           Os links já levam com nosso código de afiliado. O preço final,
           o frete e a disponibilidade aparecem na loja — confirme antes de comprar.
         </p>
       </div>
-
       <div class="stores">
         <span class="lbl">Buscamos em</span>
         <span class="chip"><i></i>Mercado Livre</span>
@@ -997,23 +1081,148 @@ document.addEventListener('click', function(e){
   if (!box.contains(e.target) && e.target !== q) box.classList.remove('open');
 });
 
-/* ---------- busca: renderiza NA PROPRIA PAGINA ---------- */
+/* ========== BUSCA: renderiza NA PROPRIA PAGINA ========== */
 var render   = document.getElementById('resultados');
-var listaEl  = document.getElementById('lista');
+var gradeEl  = document.getElementById('grade');
 var termoEl  = document.getElementById('termoRes');
 var contEl   = document.getElementById('contador');
 var menorEl  = document.getElementById('menorBox');
+var filtroEl = document.getElementById('filtro');
+var atalhosEl= document.getElementById('atalhos');
 
-function skeleton(n) {
-  var s = '';
-  for (var i = 0; i < (n || 4); i++) s += '<div class="skel"></div>';
-  return s;
-}
+var lojaAtual = 'todas';
+var termoAtual = '';
+var ultimo = null;
 
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function carregando() {
+  var s = '';
+  for (var i = 0; i < 8; i++) s += '<div class="card skel-card"></div>';
+  gradeEl.innerHTML = s;
+  atalhosEl.innerHTML = '';
+}
+
+function montarFiltro(contagem) {
+  filtroEl.innerHTML = BuscaPrecinMix.LOJAS.map(function (l) {
+    var n = l.id === 'todas'
+      ? Object.keys(contagem).reduce(function (a, k) { return a + contagem[k]; }, 0)
+      : (contagem[l.id] || 0);
+    var ativo = l.id === lojaAtual ? ' ativo' : '';
+    return '<button type="button" class="fbtn' + ativo + '" data-loja-filtro="' + l.id + '">' +
+      esc(l.nome) + (n ? '<span class="fnum">' + n + '</span>' : '') +
+      '</button>';
+  }).join('');
+
+  filtroEl.querySelectorAll('[data-loja-filtro]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lojaAtual = b.dataset.lojaFiltro;
+      rodarBusca();
+    });
+  });
+}
+
+function cardProduto(o, indice, menor) {
+  var temPreco = o.preco != null && isFinite(o.preco);
+  var ehMelhor = temPreco && menor && o.preco === menor.preco;
+  var foto = o.imagem
+    ? '<img src="' + esc(o.imagem) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'vazia\')">'
+    : '';
+
+  return '' +
+  '<a class="card' + (temPreco ? '' : ' atalho-card') + (ehMelhor ? ' melhor' : '') + '" ' +
+    'href="' + esc(o.url) + '" target="_blank" rel="noopener nofollow sponsored">' +
+    '<div class="foto">' + foto +
+      (ehMelhor ? '<span class="selo">menor</span>' : '') +
+      (!temPreco ? '<span class="icone-busca">' +
+        '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
+        '</span>' : '') +
+    '</div>' +
+    '<div class="corpo">' +
+      '<span class="loja-chipe">' + esc(o.nome) + '</span>' +
+      '<span class="nome">' + esc(o.titulo) + '</span>' +
+      (temPreco
+        ? '<span class="preco">' + esc(BuscaPrecinMix.precoBR(o.preco)) + '</span>'
+        : '<span class="preco ver">Ver todos os resultados</span>') +
+      (o.nota ? '<span class="nota">' + esc(o.nota) + '</span>' : '') +
+    '</div>' +
+  '</a>';
+}
+
+function montarAtalhos(termo, ofertas) {
+  var presentes = {};
+  ofertas.forEach(function (o) { presentes[o.loja] = true; });
+
+  atalhosEl.innerHTML = '<span class="atalhos-lbl">Abrir a busca no site:</span>' +
+    BuscaPrecinMix.LOJAS.filter(function (l) { return l.id !== 'todas'; }).map(function (l) {
+      return '<a class="atalho" href="' + esc(BuscaPrecinMix.linkBuscaLoja(l.id, termo)) + '" ' +
+        'target="_blank" rel="noopener nofollow sponsored" data-atalho="' + l.id + '">' +
+        esc(l.nome) + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" ' +
+        'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M7 17L17 7M9 7h8v8"/></svg></a>';
+    }).join('');
+}
+
+async function rodarBusca() {
+  var termo = termoAtual;
+  if (!termo) return;
+
+  carregando();
+  contEl.textContent = 'procurando\u2026';
+
+  var res;
+  try {
+    res = await BuscaPrecinMix.buscarOfertas(termo, lojaAtual);
+  } catch (e) {
+    res = { ofertas: BuscaPrecinMix.ofertasLocais(termo, lojaAtual), menor: null, comPreco: 0, porLoja: {} };
+  }
+
+  var ofertas = res.ofertas || [];
+  var comPreco = ofertas.filter(function (o) { return o.preco != null; }).length;
+
+  montarFiltro(res.porLoja || {});
+
+  contEl.textContent = ofertas.length + ' oferta' + (ofertas.length === 1 ? '' : 's') +
+    (comPreco ? ' \u00b7 ' + comPreco + ' com pre\u00e7o' : '') +
+    ' \u00b7 ' + (res.ms || 0) + ' ms';
+
+  // destaque do menor
+  if (res.menor && lojaAtual !== 'mercadolivre' && lojaAtual !== 'shopee') {
+    menorEl.hidden = false;
+    menorEl.innerHTML =
+      '<span class="mtag">Menor pre\u00e7o encontrado</span>' +
+      '<span class="mvalor">' + esc(BuscaPrecinMix.precoBR(res.menor.preco)) + '</span>' +
+      '<span class="mloja">' + esc(res.menor.loja) + '</span>' +
+      '<span class="mtit">' + esc(res.menor.titulo) + '</span>';
+  } else {
+    menorEl.hidden = true;
+  }
+
+  if (!ofertas.length) {
+    gradeEl.innerHTML = '<div class="vazio">Nada com pre\u00e7o em ' +
+      esc(nomeLoja(lojaAtual)) + ' para \u201c' + esc(termo) + '\u201d.<br>' +
+      '<a href="' + esc(BuscaPrecinMix.linkBuscaLoja(
+        lojaAtual === 'todas' ? 'mercadolivre' : lojaAtual, termo)) +
+      '" target="_blank" rel="noopener nofollow sponsored">Abrir a busca direto na loja \u2192</a></div>';
+    montarAtalhos(termo, []);
+    return;
+  }
+
+  gradeEl.innerHTML = ofertas.map(function (o, i) {
+    return cardProduto(o, i, res.menor);
+  }).join('');
+
+  montarAtalhos(termo, ofertas);
+}
+
+function nomeLoja(id) {
+  var l = BuscaPrecinMix.LOJAS.filter(function (x) { return x.id === id; })[0];
+  return l ? l.nome : id;
 }
 
 async function buscar(ev) {
@@ -1022,73 +1231,14 @@ async function buscar(ev) {
   box.classList.remove('open');
   if (!termo) { q.focus(); return false; }
 
+  termoAtual = termo;
+  lojaAtual = 'todas';
   render.hidden = false;
   menorEl.hidden = true;
-  menorEl.innerHTML = '';
-  listaEl.innerHTML = skeleton(5);
   termoEl.textContent = '\u201c' + termo + '\u201d';
-  contEl.textContent = 'procurando nas 4 lojas\u2026';
   render.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  var res;
-  try {
-    res = await BuscaPrecinMix.buscarOfertas(termo);
-  } catch (e) {
-    res = { ofertas: BuscaPrecinMix.ofertasLocais(termo), menor: null, comPreco: 0 };
-  }
-
-  var ofertas = res.ofertas || [];
-  contEl.textContent = ofertas.length + ' oferta' + (ofertas.length === 1 ? '' : 's') +
-    (res.comPreco ? ' \u00b7 ' + res.comPreco + ' com pre\u00e7o' : '') +
-    ' \u00b7 ' + (res.ms || 0) + ' ms';
-
-  if (!ofertas.length) {
-    listaEl.innerHTML = '<div class="vazio">Nada encontrado para \u201c' + esc(termo) +
-      '\u201d. Tente outro termo ou uma categoria acima.</div>';
-    return false;
-  }
-
-  // ---- destaque do menor preco ----
-  if (res.menor) {
-    menorEl.hidden = false;
-    menorEl.innerHTML =
-      '<span class="mtag">Menor pre\u00e7o encontrado</span>' +
-      '<span class="mvalor">' + esc(BuscaPrecinMix.precoBR(res.menor.preco)) + '</span>' +
-      '<span class="mloja">' + esc(res.menor.loja) + '</span>' +
-      '<span class="mtit">' + esc(res.menor.titulo) + '</span>';
-  }
-
-  // ---- lista ----
-  listaEl.innerHTML = ofertas.map(function (o, i) {
-    var temPreco = o.preco != null && isFinite(o.preco);
-    var melhor = temPreco && res.menor && o.preco === res.menor.preco && i === 0;
-    var precoHtml = temPreco
-      ? '<span class="preco">' + esc(BuscaPrecinMix.precoBR(o.preco)) + '</span>'
-      : '<span class="preco busca">ver pre\u00e7o na loja</span>';
-    var fotoHtml = o.imagem
-      ? '<img class="foto" src="' + esc(o.imagem) + '" alt="" loading="lazy" ' +
-        'onerror="this.style.visibility=\'hidden\'">'
-      : '<span class="foto sem"></span>';
-
-    return '' +
-    '<a class="resultado' + (melhor ? ' melhor' : '') + (temPreco ? '' : ' sem-preco') + '" href="' +
-      esc(o.url) + '" target="_blank" rel="noopener nofollow sponsored">' +
-      fotoHtml +
-      '<span class="info">' +
-        '<span class="loja">' + esc(o.nome) + (melhor ? '<em class="badge">melhor</em>' : '') + '</span>' +
-        '<span class="tit">' + esc(o.titulo) + '</span>' +
-        (o.nota ? '<span class="nota">' + esc(o.nota) + '</span>' : '') +
-      '</span>' +
-      '<span class="meta">' + precoHtml +
-        '<span class="ir">Ver oferta' +
-          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-          'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
-        '</span>' +
-      '</span>' +
-    '</a>';
-  }).join('');
-
+  await rodarBusca();
   return false;
 }
 

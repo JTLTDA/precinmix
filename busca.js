@@ -1,25 +1,26 @@
 // ============================================================
 //  PrecinMix — motor de busca
-//  1) Consulta /api/buscar (Cloudflare Worker) e traz produto real
-//     com preço, foto e link de afiliado.
-//  2) Se a API falhar, cai no fallback: 1 link por loja já
-//     filtrado com o termo pesquisado.
+//  Traz produtos reais com preço (AliExpress + Amazon) e, para
+//  as lojas que bloqueiam leitura, atalhos para a listagem já
+//  filtrada com o termo pesquisado.
 // ============================================================
 
+const API = '/api/buscar';
+
 /**
- * Busca ofertas e devolve { ofertas, menor, comPreco, ms }.
  * @param {string} termo
+ * @param {string} loja  '' | 'todas' | 'mercadolivre' | 'shopee' | 'amazon' | 'aliexpress'
  */
-async function buscarOfertas(termo) {
+async function buscarOfertas(termo, loja) {
   const t = (termo || '').trim();
-  if (!t) return { ofertas: [], menor: null, comPreco: 0, ms: 0 };
+  if (!t) return { ofertas: [], menor: null, comPreco: 0, ms: 0, porLoja: {} };
 
   const t0 = Date.now();
+  const qs = '?q=' + encodeURIComponent(t) +
+             (loja && loja !== 'todas' ? '&loja=' + encodeURIComponent(loja) : '');
 
   try {
-    const r = await fetch('/api/buscar?q=' + encodeURIComponent(t), {
-      headers: { accept: 'application/json' }
-    });
+    const r = await fetch(API + qs, { headers: { accept: 'application/json' } });
     if (r.ok) {
       const d = await r.json();
       if (Array.isArray(d.ofertas) && d.ofertas.length) {
@@ -27,35 +28,37 @@ async function buscarOfertas(termo) {
           ofertas: d.ofertas,
           menor: d.menor || null,
           comPreco: d.comPreco || 0,
+          porLoja: d.porLoja || {},
           ms: d.gastoMs || Date.now() - t0
         };
       }
     }
   } catch (e) { /* segue para o fallback */ }
 
-  const ofertas = ofertasLocais(t);
+  const ofertas = ofertasLocais(t, loja);
   const comPreco = ofertas.filter(o => o.preco != null);
   return {
     ofertas,
     menor: comPreco.length ? comPreco[0] : null,
     comPreco: comPreco.length,
+    porLoja: {},
     ms: Date.now() - t0
   };
 }
 
 /**
- * Fallback sem servidor: 1 link por loja, já filtrado pelo termo.
- * Nunca abre um produto fixo — sempre a listagem da busca.
+ * Fallback sem servidor: um atalho por loja, já com o termo.
+ * NUNCA aponta para um produto fixo — sempre a busca da loja.
  */
-function ofertasLocais(termo) {
-  const enc = encodeURIComponent(termo);
+function ofertasLocais(termo, loja) {
   const encPlus = encodeURIComponent(termo.replace(/\s+/g, '+'));
   const cfg = (window.PrecinMix && window.PrecinMix.AFILIADOS) || {};
   const out = [];
+  const quer = l => !loja || loja === 'todas' || loja === l;
 
-  if (cfg.mercadolivre) {
+  if (quer('mercadolivre') && cfg.mercadolivre) {
     out.push({
-      loja: 'mercadolivre', nome: 'Mercado Livre', preco: null,
+      loja: 'mercadolivre', nome: 'Mercado Livre', preco: null, escopo: 'busca',
       titulo: 'Todos os resultados para "' + termo + '"',
       url: 'https://lista.mercadolivre.com.br/' +
            termo.trim().replace(/\s+/g, '-') +
@@ -65,34 +68,32 @@ function ofertasLocais(termo) {
     });
   }
 
-  if (cfg.shopee) {
-    const curto = linkShopeeConhecido(termo);
+  if (quer('shopee') && cfg.shopee) {
     out.push({
-      loja: 'shopee', nome: 'Shopee', preco: null,
-      titulo: curto ? 'Seleção Shopee: ' + termo : 'Resultados para "' + termo + '"',
-      url: curto || ('https://shopee.com.br/search?keyword=' + encPlus +
-           '&utm_source=an_18357560194&utm_medium=affiliates&utm_content=precinmix'),
-      nota: curto ? 'link oficial' : 'lista completa filtrada'
+      loja: 'shopee', nome: 'Shopee', preco: null, escopo: 'busca',
+      titulo: 'Todos os resultados para "' + termo + '"',
+      url: 'https://shopee.com.br/search?keyword=' + encPlus +
+           '&utm_source=an_18357560194&utm_media=affiliates&utm_content=precinmix',
+      nota: 'lista completa filtrada'
     });
   }
 
-  if (cfg.amazon) {
+  if (quer('amazon') && cfg.amazon) {
     out.push({
-      loja: 'amazon', nome: 'Amazon', preco: null,
-      titulo: 'Resultados para "' + termo + '"',
+      loja: 'amazon', nome: 'Amazon', preco: null, escopo: 'busca',
+      titulo: 'Todos os resultados para "' + termo + '"',
       url: 'https://www.amazon.com.br/s?k=' + encPlus + '&tag=' + cfg.amazon.tag,
       nota: 'lista completa filtrada'
     });
   }
 
-  if (cfg.aliexpress) {
+  if (quer('aliexpress') && cfg.aliexpress) {
     out.push({
-      loja: 'aliexpress', nome: 'AliExpress', preco: null,
-      titulo: 'Resultados para "' + termo + '"',
+      loja: 'aliexpress', nome: 'AliExpress', preco: null, escopo: 'busca',
+      titulo: 'Todos os resultados para "' + termo + '"',
       url: 'https://pt.aliexpress.com/w/wholesale-' +
            termo.trim().replace(/\s+/g, '-') + '.html' +
-           '?sk=' + cfg.aliexpress.sk +
-           '&aff_platform=' + cfg.aliexpress.aff_platform,
+           '?sk=' + cfg.aliexpress.sk,
       nota: 'lista completa filtrada'
     });
   }
@@ -100,17 +101,34 @@ function ofertasLocais(termo) {
   return out;
 }
 
-/** Reaproveita um link personalizado da Shopee quando o termo bate. */
-function linkShopeeConhecido(termo) {
-  const cfg = window.PrecinMix && window.PrecinMix.AFILIADOS.shopee;
-  if (!cfg || !cfg.links) return null;
-  const t = termo.toLowerCase().replace(/\s+/g, ' ').trim();
-  const exato = Object.keys(cfg.links).filter(k => k === t)[0];
-  if (exato) return cfg.links[exato];
-  const parcial = Object.keys(cfg.links).filter(
-    k => t.indexOf(k) === 0 || k.indexOf(t) === 0
-  )[0];
-  return parcial ? cfg.links[parcial] : null;
+/**
+ * Monta o atalho "ver todos os resultados" de uma loja, com o termo.
+ * Usado no botão de cada coluna do filtro.
+ */
+function linkBuscaLoja(loja, termo) {
+  const cfg = (window.PrecinMix && window.PrecinMix.AFILIADOS) || {};
+  const encPlus = encodeURIComponent(termo.replace(/\s+/g, '+'));
+  const enc = encodeURIComponent(termo);
+
+  switch (loja) {
+    case 'mercadolivre':
+      return 'https://lista.mercadolivre.com.br/' +
+        termo.trim().replace(/\s+/g, '-') +
+        (cfg.mercadolivre ? '?matt_word=' + cfg.mercadolivre.matt_word +
+          '&matt_tool=' + cfg.mercadolivre.matt_tool : '');
+    case 'shopee':
+      return 'https://shopee.com.br/search?keyword=' + (encPlus || enc) +
+        '&utm_source=an_18357560194&utm_medium=affiliates&utm_content=precinmix';
+    case 'amazon':
+      return 'https://www.amazon.com.br/s?k=' + encPlus +
+        (cfg.amazon ? '&tag=' + cfg.amazon.tag : '');
+    case 'aliexpress':
+      return 'https://pt.aliexpress.com/w/wholesale-' +
+        termo.trim().replace(/\s+/g, '-') + '.html' +
+        (cfg.aliexpress ? '?sk=' + cfg.aliexpress.sk : '');
+    default:
+      return '#';
+  }
 }
 
 /** Formata 655.72 -> "R$ 655,72" */
@@ -119,4 +137,12 @@ function precoBR(n) {
   return 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
-window.BuscaPrecinMix = { buscarOfertas, ofertasLocais, precoBR, linkShopeeConhecido };
+const LOJAS = [
+  { id: 'todas',        nome: 'Comparar todas' },
+  { id: 'mercadolivre', nome: 'Mercado Livre' },
+  { id: 'shopee',       nome: 'Shopee' },
+  { id: 'amazon',       nome: 'Amazon' },
+  { id: 'aliexpress',   nome: 'AliExpress' }
+];
+
+window.BuscaPrecinMix = { buscarOfertas, ofertasLocais, linkBuscaLoja, precoBR, LOJAS };
