@@ -1,5 +1,4 @@
-﻿.wrangler/
-public/
+.wrangler/
 *.bak
 preview.html
 seg*.html

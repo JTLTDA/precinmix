@@ -4,7 +4,7 @@
 //  "Sobre" e "Categorias" têm menu no hover; clicar abre a aba.
 // ============================================================
 
-const ABAS = ['inicio', 'comparar', 'loja', 'categorias', 'sobre'];
+const ABAS = ['inicio', 'comparar', 'loja', 'categorias', 'perfil', 'sobre'];
 
 const CATEGORIAS = [
   { id: 'eletronicos',  emoji: '📱', nome: 'Eletrônicos & Celular',   ex: 'fones, smartwatch, TV' },
@@ -38,10 +38,22 @@ function abaAtual() {
 
 function irPara(aba, opcoes) {
   const o = opcoes || {};
-  location.hash = aba;
+  const mudou = location.hash.replace('#', '') !== aba;
+  if (mudou) location.hash = aba;
   if (o.loja) lojaEscolhida = o.loja;
-  if (o.termo) termoEscolhido = o.termo;
   mostrarAba();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+
+  // termo vindo de fora (ex.: busca salva no Perfil) dispara a pesquisa
+  if (o.termo) {
+    const q = document.getElementById('q');
+    if (q) {
+      q.value = o.termo;
+      if (typeof window.buscar === 'function') window.buscar();
+      else if (typeof buscar === 'function') buscar();
+    }
+    termoEscolhido = o.termo;
+  }
 }
 
 function mostrarAba() {
@@ -61,6 +73,7 @@ function mostrarAba() {
   if (atual === 'inicio') montarInicio();
   if (atual === 'loja') prepararAbaLoja();
   if (atual === 'categorias') montarCategorias();
+  if (atual === 'perfil' && window.ContaPrecinMix) window.ContaPrecinMix.atualizarAbaPerfil();
 }
 
 window.addEventListener('hashchange', mostrarAba);
@@ -173,18 +186,27 @@ function montarCategorias() {
   if (!alvo || alvo.dataset.pronto) return;
 
   alvo.innerHTML = CATEGORIAS.map(c =>
-    '<button type="button" class="cat" data-cat="' + c.id + '">' +
+    '<a class="cat" href="' + esc(BuscaPrecinMix.linkBuscaLoja('mercadolivre', TERMO_CATEGORIA[c.id] || c.id)) + '" ' +
+      'target="_blank" rel="noopener nofollow sponsored" data-cat="' + c.id + '">' +
       '<span class="g">' + c.emoji + '</span>' +
       '<span class="t">' + c.nome + '</span>' +
       '<span class="c">' + c.ex + '</span>' +
-    '</button>'
+      '<span class="cat-ir">Ver ofertas' +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M7 17L17 7M9 7h8v8"/></svg></span>' +
+    '</a>'
   ).join('');
 
   alvo.dataset.pronto = '1';
   alvo.addEventListener('click', e => {
-    const b = e.target.closest('[data-cat]');
-    if (!b) return;
-    buscaDaCategoria(b.dataset.cat);
+    const a = e.target.closest('[data-cat]');
+    if (!a) return;
+    // abre a loja em outra aba E mostra as ofertas aqui mesmo
+    document.querySelectorAll('#catsGrade .cat').forEach(x =>
+      x.classList.toggle('ativo', x === a));
+    buscaDaCategoria(a.dataset.cat);
+    // o link href já leva para a loja; não prevenimos o default
   });
 }
 
@@ -325,7 +347,7 @@ function montarMenuCategorias() {
   const box = document.getElementById('menuCats');
   if (!box) return;
   box.innerHTML = CATEGORIAS.map(c =>
-    '<a class="mcat" href="#categorias" data-cat-menu="' + c.id + '">' +
+    '<a class="mcat" href="#categorias" data-ir-cat="' + c.id + '">' +
       '<span class="g">' + c.emoji + '</span>' +
       '<span class="tx"><span class="t">' + c.nome + '</span>' +
       '<span class="c">' + c.ex + '</span></span>' +
@@ -333,27 +355,73 @@ function montarMenuCategorias() {
   ).join('');
 
   box.addEventListener('click', e => {
-    const a = e.target.closest('[data-cat-menu]');
+    const a = e.target.closest('[data-ir-cat]');
     if (!a) return;
-    setTimeout(() => buscaDaCategoria(a.dataset.catMenu), 60);
+    e.preventDefault();
+    e.stopPropagation();
+    irParaCategoria(a.dataset.irCat);
   });
+}
+
+/**
+ * Vai para a aba Categorias, marca o botão e roda a busca da categoria.
+ * Sequência explícita — nada de setTimeout no escuro.
+ */
+async function irParaCategoria(id) {
+  fecharMenus();
+
+  // 1) garante que a aba está aberta
+  if (location.hash !== '#categorias') location.hash = 'categorias';
+  mostrarAba();
+
+  // 2) garante que os botões existem
+  montarCategorias();
+
+  const botao = document.querySelector('[data-cat="' + id + '"]');
+  if (botao) {
+    document.querySelectorAll('#catsGrade .cat').forEach(x =>
+      x.classList.toggle('ativo', x === botao));
+    botao.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // 3) roda a busca
+  await buscaDaCategoria(id);
+}
+
+/** Fecha todos os menus abertos. */
+function fecharMenus() {
+  document.querySelectorAll('.links .menu').forEach(m => m.classList.remove('aberto'));
 }
 
 function montarMenuLoja() {
   const box = document.getElementById('menuLojas');
   if (!box) return;
   box.innerHTML = BuscaPrecinMix.LOJAS.filter(l => l.id !== 'todas').map(l =>
-    '<a class="mloja" href="#loja" data-loja-menu="' + l.id + '">' +
+    '<a class="mloja" href="#loja" data-ir-loja="' + l.id + '">' +
       '<span class="t">Pesquisar só na ' + l.nome + '</span>' +
     '</a>'
   ).join('');
 
   box.addEventListener('click', e => {
-    const a = e.target.closest('[data-loja-menu]');
+    const a = e.target.closest('[data-ir-loja]');
     if (!a) return;
-    lojaEscolhida = a.dataset.lojaMenu;
-    setTimeout(prepararAbaLoja, 60);
+    e.preventDefault();
+    e.stopPropagation();
+    irParaLoja(a.dataset.irLoja);
   });
+}
+
+/** Vai para a aba de loja já com a loja escolhida. */
+function irParaLoja(id) {
+  fecharMenus();
+  lojaEscolhida = id;
+
+  if (location.hash !== '#loja') location.hash = 'loja';
+  mostrarAba();
+  prepararAbaLoja();
+
+  const inp = document.getElementById('qLoja');
+  if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 }
 
 /* ---------------- links internos ---------------- */
@@ -362,15 +430,53 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-aba]');
   if (!a) return;
   e.preventDefault();
+  fecharMenus();
   irPara(a.dataset.aba, { loja: a.dataset.abaLoja, termo: a.dataset.abaTermo });
 });
 
-window.NavPrecinMix = {
-  ABAS, CATEGORIAS, irPara, mostrarAba, montarInicio, abaAtual
-};
+/* ---------------- menus: abrem no hover E no clique ---------------- */
 
 document.addEventListener('DOMContentLoaded', () => {
   montarMenuCategorias();
   montarMenuLoja();
   mostrarAba();
+
+  document.querySelectorAll('.links .menu').forEach(menu => {
+    // clique no nome do menu abre a aba (o link já tem data-aba)
+    // clique no chevron alterna o dropdown
+    const chev = menu.querySelector('.chev');
+    if (chev) {
+      chev.style.cursor = 'pointer';
+      chev.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const jaAberto = menu.classList.contains('aberto');
+        fecharMenus();
+        if (!jaAberto) menu.classList.add('aberto');
+      });
+    }
+
+    // no toque (celular) o hover não existe: primeiro toque abre o menu
+    menu.addEventListener('touchstart', () => {
+      if (!menu.classList.contains('aberto')) {
+        fecharMenus();
+        menu.classList.add('aberto');
+      }
+    }, { passive: true });
+  });
+
+  // clicar fora fecha
+  document.addEventListener('click', ev => {
+    if (!ev.target.closest('.links .menu')) fecharMenus();
+  });
+
+  // Esc fecha
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') fecharMenus();
+  });
 });
+
+window.NavPrecinMix = {
+  ABAS, CATEGORIAS, irPara, mostrarAba, montarInicio, abaAtual,
+  irParaCategoria, irParaLoja, fecharMenus
+};

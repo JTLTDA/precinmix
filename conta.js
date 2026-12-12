@@ -10,6 +10,8 @@ const API_CONTA = '/api';
 
 let estado = { usuario: null, favoritos: 0 };
 let idsFavoritos = new Set();
+let listaFavoritos = [];   // objetos completos, para a aba Perfil
+let listaBuscas = [];      // histórico, para a aba Perfil
 
 /* ---------------- comunicação ---------------- */
 
@@ -28,21 +30,39 @@ async function api(caminho, metodo, corpo) {
 /* ---------------- estado inicial ---------------- */
 
 async function carregarConta() {
-  const { dados } = await api('/auth/eu');
+  // se a rede falhar, o site segue funcionando sem conta
+  let dados = {};
+  try {
+    const r = await api('/auth/eu');
+    dados = r.dados || {};
+  } catch (e) {
+    dados = {};
+  }
   estado.usuario = dados.usuario || null;
   estado.favoritos = dados.favoritos || 0;
 
   pintarCabecalho();
 
   if (estado.usuario) {
-    const f = await api('/favoritos');
-    const lista = (f.dados && f.dados.favoritos) || [];
-    idsFavoritos = new Set(lista.map(x => x.loja + ':' + x.produtoId));
-    marcarBotoes();
-    montarPainelConta(lista);
+    try {
+      const [f, b] = await Promise.all([api('/favoritos'), api('/buscas')]);
+      listaFavoritos = (f.dados && f.dados.favoritos) || [];
+      listaBuscas = (b.dados && b.dados.buscas) || [];
+      idsFavoritos = new Set(listaFavoritos.map(x => x.loja + ':' + x.produtoId));
+      marcarBotoes();
+      montarPainelConta(listaFavoritos);
+    } catch (e) {
+      listaFavoritos = [];
+      listaBuscas = [];
+      montarPainelConta([]);
+    }
   } else {
+    listaFavoritos = [];
+    listaBuscas = [];
     montarPainelDeslogado();
   }
+
+  atualizarAbaPerfil();
 }
 
 /* ---------------- cabeçalho ---------------- */
@@ -68,11 +88,110 @@ function pintarCabecalho() {
   }
 }
 
+/* ---------------- aba PERFIL ---------------- */
+
+/** Preenche a aba Perfil conforme o login. */
+function atualizarAbaPerfil() {
+  const guest = document.getElementById('perfilGuest');
+  const user = document.getElementById('perfilUser');
+  if (!guest || !user) return;
+
+  const logado = !!estado.usuario;
+  guest.hidden = logado;
+  user.hidden = !logado;
+
+  // botão Perfil do cabeçalho mostra a inicial quando logado
+  const btnPerfil = document.getElementById('btnPerfil');
+  if (btnPerfil) {
+    const nome = btnPerfil.querySelector('.p-nome');
+    if (nome) nome.textContent = logado ? estado.usuario.nome : 'Perfil';
+    btnPerfil.classList.toggle('logado', logado);
+  }
+
+  if (!logado) return;
+
+  document.getElementById('perfilAvatar').textContent =
+    estado.usuario.nome.slice(0, 1).toUpperCase();
+  document.getElementById('perfilNome').textContent = estado.usuario.nome;
+  document.getElementById('perfilEmail').textContent =
+    estado.usuario.email || 'sem e-mail (não dá para recuperar senha)';
+  document.getElementById('numFavs').textContent = estado.favoritos || 0;
+
+  desenharFavoritos();
+  desenharBuscas();
+}
+
+/** Lista os favoritos em grade, reaproveitando o estilo dos cards. */
+function desenharFavoritos() {
+  const box = document.getElementById('perfilFavoritos');
+  if (!box) return;
+
+  const lista = listaFavoritos;
+
+  if (!lista.length) {
+    box.style.display = 'block';
+    box.innerHTML =
+      '<div class="pvazio"><strong>Nenhum favorito ainda.</strong><br>' +
+      'Clique no coração ♡ de qualquer produto para guardar aqui.</div>';
+    return;
+  }
+  box.style.display = '';
+
+  box.innerHTML = lista.map(f => {
+    const semFoto = !f.imagem || f.imagem === 'x';
+    return '' +
+    '<div class="card fav-card">' +
+      '<div class="foto' + (semFoto ? ' vazia' : '') + '">' +
+        (semFoto ? '' : '<img src="' + esc(f.imagem) + '" alt="" loading="lazy" ' +
+          'onerror="this.parentNode.classList.add(\'vazia\')">') +
+        '<button type="button" class="fav on" data-fav-remover="' + esc(f.loja + ':' + f.produtoId) + '" ' +
+          'title="Remover dos favoritos">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" ' +
+          'stroke-width="2" stroke-linejoin="round">' +
+          '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="corpo">' +
+        '<span class="loja-chipe">' + esc(f.loja) + '</span>' +
+        '<a class="nome" href="' + esc(f.url) + '" target="_blank" rel="noopener nofollow sponsored">' +
+          esc(f.titulo) + '</a>' +
+        (f.preco != null ? '<span class="preco">' + esc(BuscaPrecinMix.precoBR(f.preco)) + '</span>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/** Histórico de buscas salvas. */
+function desenharBuscas() {
+  const box = document.getElementById('perfilBuscas');
+  if (!box) return;
+
+  if (!listaBuscas.length) {
+    box.style.display = 'block';
+    box.innerHTML = '<div class="pvazio">Suas buscas aparecem aqui depois que você procura algo logado.</div>';
+    return;
+  }
+  box.style.display = '';
+
+  box.innerHTML = listaBuscas.map(b =>
+    '<button type="button" class="pbusca" data-busca-salva="' + esc(b.termo) + '">' +
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
+      esc(b.termo) +
+    '</button>'
+  ).join('');
+}
+
 /* ---------------- painel ---------------- */
 
-function abrirPainel() {
+/** Abre o painel de login. `aba` pode ser 'entrar' ou 'criar'. */
+function abrirPainel(aba) {
   const p = document.getElementById('painelConta');
   if (!p) return;
+  if (aba && p.dataset.aba !== aba) {
+    montarPainelDeslogado(aba);
+    p.dataset.aba = aba;
+  }
   p.hidden = false;
   document.body.classList.add('painel-aberto');
   const primeiro = p.querySelector('input, button');
@@ -85,24 +204,26 @@ function fecharPainel() {
   document.body.classList.remove('painel-aberto');
 }
 
-function montarPainelDeslogado() {
+function montarPainelDeslogado(abaInicial) {
   const p = document.getElementById('painelConta');
   if (!p) return;
+
+  const querCriar = abaInicial === 'criar';
 
   p.innerHTML =
   '<div class="painel-box">' +
     '<button type="button" class="pclose" data-fechar aria-label="Fechar">&times;</button>' +
 
     '<div class="ptabs">' +
-      '<button type="button" class="ptab ativo" data-tab="entrar">Entrar</button>' +
-      '<button type="button" class="ptab" data-tab="criar">Criar conta</button>' +
+      '<button type="button" class="ptab' + (querCriar ? '' : ' ativo') + '" data-tab="entrar">Entrar</button>' +
+      '<button type="button" class="ptab' + (querCriar ? ' ativo' : '') + '" data-tab="criar">Criar conta</button>' +
     '</div>' +
 
     '<p class="pnota">O login é <strong>opcional</strong>. O Precinmix funciona para todo mundo — ' +
     'entrar só serve para guardar seus <strong>favoritos</strong> e <strong>buscas</strong>.</p>' +
 
     // ---- entrar ----
-    '<form class="pform" data-form="entrar">' +
+    '<form class="pform" data-form="entrar"' + (querCriar ? ' hidden' : '') + '>' +
       '<label>Usuário<input name="usuario" required autocomplete="username" ' +
         'placeholder="seu usuário"></label>' +
       '<label>Senha<input name="senha" type="password" required minlength="4" ' +
@@ -112,7 +233,7 @@ function montarPainelDeslogado() {
     '</form>' +
 
     // ---- criar ----
-    '<form class="pform" data-form="criar" hidden>' +
+    '<form class="pform" data-form="criar"' + (querCriar ? '' : ' hidden') + '>' +
       '<label>Usuário<input name="usuario" required minlength="3" maxlength="24" ' +
         'autocomplete="username" placeholder="3 a 24 caracteres"></label>' +
       '<label>Senha<input name="senha" type="password" required minlength="4" ' +
@@ -312,7 +433,9 @@ function ligarPainel() {
 /** Chamado pelos cards: alterna o favorito. */
 async function alternarFavorito(dados, botao) {
   if (!estado.usuario) {
-    abrirPainel();
+    // sem login: explica o porquê e já abre o cadastro
+    mostrarAvisoLogin(dados, botao);
+    abrirPainel('criar');
     return;
   }
 
@@ -328,6 +451,34 @@ async function alternarFavorito(dados, botao) {
 
   estado.favoritos = r.dados.total || idsFavoritos.size;
   marcarBotoes();
+  atualizarAbaPerfil();
+}
+
+/** Toast curto explicando que favoritar precisa de conta. */
+let avisoTimer = null;
+function mostrarAvisoLogin(dados, botao) {
+  let el = document.getElementById('toastLogin');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toastLogin';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  const titulo = dados && dados.titulo ? dados.titulo.slice(0, 42) : 'este produto';
+  el.innerHTML =
+    '<span class="toast-ico">🔒</span>' +
+    '<span><strong>Para favoritar você precisa de uma conta.</strong>' +
+    'Faça login — é grátis e leva 20 segundos. Guardamos “' + esc(titulo) + '” na sua lista.</span>';
+
+  el.classList.add('on');
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => el.classList.remove('on'), 4200);
+
+  // pulso no botão para ficar claro qual produto
+  if (botao) {
+    botao.classList.add('pulso');
+    setTimeout(() => botao.classList.remove('pulso'), 900);
+  }
 }
 
 function marcarBotoes() {
@@ -371,6 +522,48 @@ document.addEventListener('click', e => {
     return;
   }
 
+  // remover favorito direto da aba Perfil
+  const rem = e.target.closest('[data-fav-remover]');
+  if (rem) {
+    e.preventDefault();
+    e.stopPropagation();
+    const [loja, produtoId] = rem.dataset.favRemover.split(':');
+    const item = listaFavoritos.find(f => f.loja === loja && f.produtoId === produtoId);
+    if (item) alternarFavorito(item, rem);
+    return;
+  }
+
+  // botão "criar conta" da aba Perfil
+  if (e.target.closest('#btnCriarConta')) {
+    abrirPainel('criar');
+    return;
+  }
+
+  // sair pela aba Perfil
+  if (e.target.closest('#btnSairPerfil')) {
+    sair();
+    return;
+  }
+
+  // abas Favoritos / Buscas dentro do Perfil
+  const ptab = e.target.closest('[data-p-abas]');
+  if (ptab) {
+    document.querySelectorAll('.perfil-tabs .ptab').forEach(t =>
+      t.classList.toggle('ativo', t === ptab));
+    document.querySelectorAll('[data-p-painel]').forEach(pnl =>
+      pnl.hidden = pnl.dataset.pPainel !== ptab.dataset.pAbas);
+    return;
+  }
+
+  // clicar numa busca salva refaz a busca na aba Comparar
+  const bs = e.target.closest('[data-busca-salva]');
+  if (bs) {
+    if (window.NavPrecinMix) {
+      window.NavPrecinMix.irPara('comparar', { termo: bs.dataset.buscaSalva });
+    }
+    return;
+  }
+
   if (e.target.closest('#btnConta')) {
     abrirPainel();
     return;
@@ -383,6 +576,19 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') fecharPainel();
 });
 
+async function sair() {
+  try { await api('/auth/sair', 'POST'); } catch { /* segue */ }
+  estado.usuario = null;
+  estado.favoritos = 0;
+  idsFavoritos = new Set();
+  listaFavoritos = [];
+  listaBuscas = [];
+  pintarCabecalho();
+  marcarBotoes();
+  montarPainelDeslogado();
+  atualizarAbaPerfil();
+}
+
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -393,12 +599,19 @@ function esc(s) {
 
 async function registrarBuscaNoHistorico(termo) {
   if (!estado.usuario || !termo) return;
-  await api('/buscas', 'POST', { termo });
+  try {
+    const r = await api('/buscas', 'POST', { termo });
+    if (r.ok && r.dados.buscas) {
+      listaBuscas = r.dados.buscas;
+      desenharBuscas();
+    }
+  } catch { /* histórico é opcional */ }
 }
 
 window.ContaPrecinMix = {
   carregarConta, abrirPainel, fecharPainel, alternarFavorito,
   botaoFavorito, marcarBotoes, registrarBuscaNoHistorico,
+  atualizarAbaPerfil, sair,
   temUsuario: () => !!estado.usuario
 };
 
