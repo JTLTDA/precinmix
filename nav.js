@@ -473,8 +473,18 @@ function irParaLoja(id) {
 /* ---------------- links internos ---------------- */
 
 document.addEventListener('click', e => {
-  const a = e.target.closest('[data-aba]');
+  // só trata âncoras internas. O closest() subiria até o <div class="menu"
+  // data-aba="sobre"> e engoliria links de página (ex.: privacidade.html).
+  const a = e.target.closest('a[data-aba]');
   if (!a) return;
+
+  // link para outra página (não é aba) -> deixa o navegador navegar
+  const href = a.getAttribute('href') || '';
+  if (href && href.charAt(0) !== '#') {
+    fecharMenus();
+    return;
+  }
+
   e.preventDefault();
   fecharMenus();
   irPara(a.dataset.aba, {
