@@ -42,20 +42,12 @@ function irPara(aba, opcoes) {
   if (mudou) location.hash = aba;
   if (o.loja) lojaEscolhida = o.loja;
   mostrarAba();
-  window.scrollTo({ top: 0, behavior: 'auto' });
 
   // rolar até um bloco específico dentro da aba (ex.: Sobre → Transparência)
   if (o.alvo) {
-    const el = document.getElementById(o.alvo);
-    if (el) {
-      // espera o navegador pintar a aba antes de medir a posição
-      requestAnimationFrame(() => {
-        const topo = el.getBoundingClientRect().top + window.scrollY - 92;
-        window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
-        el.classList.add('pisca');
-        setTimeout(() => el.classList.remove('pisca'), 1400);
-      });
-    }
+    rolarAte(o.alvo);
+  } else {
+    pularParaTopo();
   }
 
   // termo vindo de fora (ex.: busca salva no Perfil) dispara a pesquisa
@@ -70,6 +62,46 @@ function irPara(aba, opcoes) {
   }
 }
 
+/**
+ * Salta para o topo SEM animação.
+ * O CSS tem `html{scroll-behavior:smooth}`, que engole o behavior:'auto'.
+ * Por isso mexemos no estilo direto durante o salto.
+ */
+function pularParaTopo() {
+  const html = document.documentElement;
+  const antes = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  html.style.scrollBehavior = antes;
+}
+
+/** Rola suavemente até um bloco da aba atual, descontando o cabeçalho fixo. */
+function rolarAte(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  // a aba acabou de ser exibida: espera 2 frames para o layout estabilizar
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const topo = el.getBoundingClientRect().top + window.scrollY - 92;
+    window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
+
+    // se por algum motivo a animação suave não pegar, garante no final
+    setTimeout(() => {
+      const d = Math.abs(el.getBoundingClientRect().top - 92);
+      if (d > 140) {
+        const html = document.documentElement;
+        const antes = html.style.scrollBehavior;
+        html.style.scrollBehavior = 'auto';
+        window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 92);
+        html.style.scrollBehavior = antes;
+      }
+    }, 650);
+
+    el.classList.add('pisca');
+    setTimeout(() => el.classList.remove('pisca'), 1500);
+  }));
+}
+
 function mostrarAba() {
   const atual = abaAtual();
 
@@ -82,7 +114,7 @@ function mostrarAba() {
   });
 
   document.body.dataset.aba = atual;
-  window.scrollTo({ top: 0, behavior: 'auto' });
+  pularParaTopo();
 
   if (atual === 'inicio') montarInicio();
   if (atual === 'loja') prepararAbaLoja();
