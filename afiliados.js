@@ -14,7 +14,7 @@ const AFILIADOS = {
   },
   amazon: {
     nome: 'Amazon',
-    tag: null          // <-- preencher quando você mandar o Store ID / Tag
+    tag: 'precinmix-20'
   },
   shopee: {
     nome: 'Shopee',
