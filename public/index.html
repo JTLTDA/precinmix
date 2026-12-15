@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -285,64 +285,6 @@ h1 .hl{color:var(--lime);font-style:italic;font-variation-settings:"opsz" 96}
 .ci-ico{font-size:19px;margin-bottom:5px}
 .ci-t{font-size:13.5px;font-weight:650;color:var(--paper)}
 .ci-v{font-size:11.5px;color:var(--mute-2);word-break:break-word}
-
-/* ===== CONVERSOR DE LINK ===== */
-.conversor{
-  margin-top:24px;padding:20px;border-radius:15px;
-  border:1px solid var(--line);background:var(--surface);
-}
-.conv-campo{display:flex;gap:9px;flex-wrap:wrap}
-.conv-input{
-  flex:1 1 320px;min-width:0;padding:12px 14px;border-radius:10px;
-  border:1px solid var(--line-2);background:var(--ink-2);color:var(--paper);
-  font-family:var(--mono);font-size:12.5px;outline:none;
-  transition:border-color .2s,box-shadow .2s;
-}
-.conv-input:focus{border-color:rgba(212,255,63,.5);box-shadow:0 0 0 3px rgba(212,255,63,.07)}
-.conv-input::placeholder{color:var(--mute-2)}
-.conv-btn{
-  flex:0 0 auto;padding:12px 24px;border-radius:10px;border:0;cursor:pointer;
-  background:var(--lime);color:#0b0d09;font-size:13px;font-weight:700;
-  font-family:inherit;transition:transform .16s,filter .2s;
-}
-.conv-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.conv-btn:active{transform:translateY(0)}
-.conv-erro{
-  margin-top:12px;padding:10px 13px;border-radius:9px;font-size:12.5px;
-  border:1px solid rgba(255,107,107,.35);background:rgba(255,107,107,.07);color:#ff9d9d;
-}
-.conv-resultado{margin-top:16px;animation:convSurgir .28s ease}
-@keyframes convSurgir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.conv-rotulo{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
-.conv-tag{
-  padding:3px 10px;border-radius:20px;font-size:10.5px;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;
-  background:rgba(212,255,63,.12);color:var(--lime);
-  border:1px solid rgba(212,255,63,.25);
-}
-.conv-ok{font-size:11.5px;color:var(--mute-2)}
-.conv-saida{
-  width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;resize:vertical;
-  border:1px solid var(--line-2);background:var(--ink-2);color:var(--paper);
-  font-family:var(--mono);font-size:11.5px;line-height:1.55;outline:none;
-}
-.conv-saida:focus{border-color:rgba(212,255,63,.4)}
-.conv-acoes{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
-.conv-acao{
-  padding:9px 18px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:650;
-  font-family:inherit;text-decoration:none;border:1px solid var(--line-2);
-  background:transparent;color:var(--paper);
-  transition:border-color .2s,background .2s;
-}
-.conv-acao:hover{border-color:rgba(212,255,63,.45);background:rgba(212,255,63,.05)}
-.conv-acao-principal{background:var(--lime);color:#0b0d09;border-color:transparent}
-.conv-acao-principal:hover{filter:brightness(1.08);background:var(--lime)}
-.conv-nota{margin-top:11px;font-size:11.5px;color:var(--mute-2);line-height:1.6}
-.conv-ajuda{margin-top:14px;font-size:11.5px;color:var(--mute-2);line-height:1.7}
-.conv-ajuda code{
-  padding:1.5px 5px;border-radius:4px;background:var(--ink-2);
-  font-family:var(--mono);font-size:11px;
-}
 
 /* ===== MENU COM DROPDOWN ===== */
 .links .menu{position:relative}
@@ -997,7 +939,7 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
             <a href="#sobre" data-aba="sobre" data-alvo="como-funciona">Como funciona</a>
             <a href="#sobre" data-aba="sobre" data-alvo="transparencia">Transparência</a>
             <a href="#sobre" data-aba="sobre" data-alvo="contato">Contato</a>
-            <a href="#sobre" data-aba="sobre" data-alvo="conversor">Conversor de link</a>
+            
             <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="opacity:.5;margin-left:5px"><path d="M7 17L17 7M9 7h8v8"/></svg>
             </a>
@@ -1397,52 +1339,6 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
     </div>
   </div>
 
-  <!-- conversor de link afiliado -->
-  <div class="bloco" id="conversor">
-    <div class="wrap">
-      <div class="reveal">
-        <div class="eyebrow">Ferramenta</div>
-        <h2>Transforme um link em link de afiliado.</h2>
-        <p class="lead">Cole o link do produto ou da busca que você copiou da loja.
-          Devolvemos o mesmo link já marcado — o preço não muda para quem compra,
-          mas a compra fica identificada.</p>
-      </div>
-
-      <div class="conversor">
-        <div class="conv-campo">
-          <input id="convEntrada" class="conv-input" type="url" spellcheck="false"
-                 placeholder="ex.: https://shopee.com.br/Mochila-...-i.1405940538.23298442724" />
-          <button id="convBtn" class="conv-btn" type="button">Converter</button>
-        </div>
-
-        <div id="convErro" class="conv-erro" hidden></div>
-
-        <div id="convResultado" class="conv-resultado" hidden>
-          <div class="conv-rotulo">
-            <span id="convLoja" class="conv-tag"></span>
-            <span class="conv-ok">✓ Link de afiliado pronto</span>
-          </div>
-          <textarea id="convSaida" class="conv-saida" readonly rows="3"></textarea>
-          <div class="conv-acoes">
-            <button id="convCopiar" class="conv-acao conv-acao-principal" type="button">
-              Copiar link
-            </button>
-            <a id="convAbrir" class="conv-acao" target="_blank" rel="noopener">
-              Testar agora ↗
-            </a>
-          </div>
-          <p id="convNota" class="conv-nota"></p>
-        </div>
-
-        <p class="conv-ajuda">
-          Aceita <strong>Mercado Livre</strong>, <strong>Shopee</strong>,
-          <strong>Amazon</strong> e <strong>AliExpress</strong>.
-          Links curtos da Shopee (<code>s.shopee.com.br</code>) já são de afiliado.
-        </p>
-      </div>
-    </div>
-  </div>
-
   <!-- contato -->
   <div class="bloco" id="contato">
     <div class="wrap">
@@ -1568,67 +1464,6 @@ footer{border-top:1px solid var(--line-soft);padding:56px 0 46px;margin-top:20px
 <script src="conta.js"></script>
 <script src="nav.js"></script>
 <script>
-/* ============ CONVERSOR DE LINK EM AFILIADO ============ */
-(function () {
-  const entrada  = document.getElementById('convEntrada');
-  const btn      = document.getElementById('convBtn');
-  const erroEl   = document.getElementById('convErro');
-  const bloco    = document.getElementById('convResultado');
-  const lojaEl   = document.getElementById('convLoja');
-  const saidaEl  = document.getElementById('convSaida');
-  const abrirEl  = document.getElementById('convAbrir');
-  const copiarEl = document.getElementById('convCopiar');
-  const notaEl   = document.getElementById('convNota');
-
-  if (!entrada || !btn) return;
-
-  const NOMES = {
-    mercadolivre: 'Mercado Livre',
-    shopee: 'Shopee',
-    amazon: 'Amazon',
-    aliexpress: 'AliExpress'
-  };
-
-  function converter() {
-    erroEl.hidden = true;
-    bloco.hidden = true;
-
-    const r = window.PrecinMix.converterLink(entrada.value);
-
-    if (!r.ok) {
-      erroEl.textContent = r.motivo;
-      erroEl.hidden = false;
-      return;
-    }
-
-    lojaEl.textContent = NOMES[r.loja] || r.loja;
-    saidaEl.value = r.destino;
-    abrirEl.href = r.destino;
-    notaEl.textContent = r.motivo;
-    bloco.hidden = false;
-  }
-
-  btn.addEventListener('click', converter);
-
-  // Enter dentro do campo também converte
-  entrada.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); converter(); }
-  });
-
-  copiarEl.addEventListener('click', async () => {
-    const texto = saidaEl.value;
-    try {
-      await navigator.clipboard.writeText(texto);
-    } catch (e) {
-      // plano B: alguns navegadores bloqueiam clipboard fora de https
-      saidaEl.select();
-      document.execCommand('copy');
-    }
-    const antes = copiarEl.textContent;
-    copiarEl.textContent = '✓ Copiado!';
-    setTimeout(() => { copiarEl.textContent = antes; }, 1600);
-  });
-})();
 </script>
 <script>
 /* ---------- ano ---------- */
