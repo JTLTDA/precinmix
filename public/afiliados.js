@@ -107,7 +107,10 @@ function gerarLinkAfiliado(loja, url) {
         if (chave) return cfg.links[chave];
       }
 
-      // fallback: mesma URL com a marcação de afiliado
+      // fallback: mesma URL com a marcação de afiliado REAL da Shopee.
+      // mmp_pid é o identificador que a Shopee lê para pagar comissão.
+      // (utm_source sozinho NÃO paga — é só rótulo de marketing.)
+      u.searchParams.set('mmp_pid', cfg.id);
       u.searchParams.set('utm_source', cfg.id);
       u.searchParams.set('utm_medium', 'affiliates');
       u.searchParams.set('utm_content', 'precinmix');
@@ -163,5 +166,75 @@ function abrirOferta(loja, url) {
   return destino;
 }
 
+/**
+ * CONVERSOR DE LINK: recebe QUALQUER link de produto da loja
+ * (o link que a pessoa copia da barra do navegador) e devolve
+ * o mesmo link com a marcação de afiliado.
+ *
+ * Regras por loja:
+ *  Mercado Livre -> ?matt_word=jtulho&matt_tool=39266522
+ *  Amazon        -> ?tag=precinmix-20
+ *  AliExpress    -> ?sk=...&aff_platform=...&terminal_id=...
+ *  Shopee        -> ?mmp_pid=an_18357560194&utm_source=...&utm_content=precinmix
+ *                   (mmp_pid é o identificador que a Shopee usa para pagar)
+ *
+ * @param {string} linkBruto  link copiado pelo usuário
+ * @returns {{ok:boolean, loja:string, destino:string, motivo:string}}
+ */
+function converterLink(linkBruto) {
+  const resposta = { ok: false, loja: '', destino: '', motivo: '' };
+
+  if (!linkBruto || typeof linkBruto !== 'string') {
+    resposta.motivo = 'Cole um link primeiro.';
+    return resposta;
+  }
+
+  let txt = linkBruto.trim();
+
+  // aceita link sem https:// (a pessoa cola "shopee.com.br/...")
+  if (!/^https?:\/\//i.test(txt)) txt = 'https://' + txt;
+
+  let u;
+  try { u = new URL(txt); } catch (e) {
+    resposta.motivo = 'Esse link não parece válido.';
+    return resposta;
+  }
+
+  const loja = detectarLoja(u.toString());
+  if (!loja) {
+    resposta.motivo =
+      'Só consigo converter Mercado Livre, Shopee, Amazon e AliExpress.';
+    return resposta;
+  }
+
+  const cfg = AFILIADOS[loja];
+
+  // links curtos da Shopee (s.shopee.com.br/xxxx) já SÃO de afiliado:
+  // não dá para "desmontar" o código, então devolvemos como está.
+  if (loja === 'shopee' && /(^|\.)s\.shopee\.com\.br$/.test(u.hostname)) {
+    resposta.ok = true;
+    resposta.loja = 'shopee';
+    resposta.destino = u.toString();
+    resposta.motivo = 'Este já é um link curto de afiliado da Shopee. Pode usar como está.';
+    return resposta;
+  }
+
+  const destino = gerarLinkAfiliado(loja, u.toString());
+
+  if (!destino) {
+    resposta.motivo = 'Não consegui montar o link de afiliado desta loja.';
+    return resposta;
+  }
+
+  resposta.ok = true;
+  resposta.loja = loja;
+  resposta.destino = destino;
+  resposta.motivo =
+    loja === 'shopee'
+      ? 'Link marcado com mmp_pid. Confirme no painel da Shopee na primeira venda.'
+      : 'Link de afiliado gerado.';
+  return resposta;
+}
+
 // expõe para o resto da página
-window.PrecinMix = { AFILIADOS, gerarLinkAfiliado, detectarLoja, abrirOferta };
+window.PrecinMix = { AFILIADOS, gerarLinkAfiliado, detectarLoja, abrirOferta, converterLink };
